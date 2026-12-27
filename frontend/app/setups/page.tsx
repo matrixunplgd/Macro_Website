@@ -1,15 +1,14 @@
 "use client";
 import { useState } from "react";
 import SetupCard from "@/components/setups";
-import { Private, useAuth } from "@/components/shell";
+
 import { Page } from "@/components/ui";
 import { useApi } from "@/lib/api";
 
 function List() {
   const [status, setStatus] = useState("");
-  const { user } = useAuth();
   const { data, error, reload } = useApi(`/setups?status=${encodeURIComponent(status)}`);
-  const states = ["Active", "Completed", "Expired", "Invalidated", ...(user?.role === "admin" ? ["Pending review"] : [])];
+  const states = ["Active", "Completed", "Expired", "Invalidated"];
   return (
     <Page title="Setups" subtitle="Active and past signals, kept visible for 90 days." data={data} error={error}>
       <div className="filters">
@@ -23,4 +22,4 @@ function List() {
   );
 }
 
-export default () => <Private><List /></Private>;
+export default List;
