@@ -220,11 +220,13 @@ def currencies(db: Session = Depends(get_db), user: User | None = Depends(option
 
 
 @router.get("/indicators")
-def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = Depends(get_db),\n                user: User | None = Depends(optional_user)):
+def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = Depends(get_db),
+                user: User | None = Depends(optional_user)):
     if currency not in CURRENCIES or indicator not in INDICATORS:
         raise HTTPException(404, "Unknown currency or indicator")
     label, unit, frequency, _ = INDICATORS[indicator]
-    rows = data.observations(db, currency, indicator)
+    private_access = user is not None and user.role == "admin"
+    rows = data.observations(db, currency, indicator, include_private=private_access)
     names = source_names(db)
     all_revisions = {}
     for row in rows:
@@ -254,8 +256,10 @@ def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = 
 
 
 @router.get("/central-banks")
-def central_banks(db: Session = Depends(get_db)):
-    policy, expected = data.series(db, "policy_rate"), data.series(db, "expected_rate")
+def central_banks(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
+    private_access = user is not None and user.role == "admin"
+    policy = data.series(db, "policy_rate", include_private=private_access)
+    expected = data.series(db, "expected_rate", include_private=private_access)
     allowed, names = data.allowed_sources(db), source_names(db)
     out = []
     for currency, info in CURRENCIES.items():
