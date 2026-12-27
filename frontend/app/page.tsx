@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, day, stamp, useApi } from "@/lib/api";
 import { useAuth } from "@/components/shell";
@@ -12,11 +13,19 @@ export default function Dashboard() {
     if (user) api("/me/settings").then((s) => setHidden(s.preferences.dashboard.hidden)).catch(() => {});
   }, [user]);
   const show = (key: string) => !hidden.includes(key);
+  const scoredCount = data?.ranking?.filter((r: any) => r.total !== null).length ?? 0;
 
   return (
     <Page title="Macro Intelligence Dashboard" subtitle="Fundamental insights. Currency strength. Trading opportunities." data={data} error={error}>
       {data && (
         <>
+          {scoredCount === 0 && !data.limited && (
+            <div className="notice warn">
+              <strong>Scores not published: macro data are missing.</strong>
+              <p>The collection service is running, but the four required macro series (inflation, unemployment, employment and GDP) do not yet have enough verified observations with their actual release dates. Monetary and sentiment inputs are kept separate; no neutral values or estimates are substituted.</p>
+              <p><Link href="/data-health">Open data health to see exactly what is missing →</Link></p>
+            </div>
+          )}
           <div className="hero">
             <Leader label="Strongest currency" item={data.strongest} tone="good" />
             <Leader label="Weakest currency" item={data.weakest} tone="bad" />
@@ -42,6 +51,9 @@ export default function Dashboard() {
                     </span>
                     <b>{r.total?.toFixed(0) ?? "—"}</b>
                     <Badge value={r.classification} />
+                    {!data.limited && r.total === null && (
+                      <small className="muted">Macro {r.macro == null ? "—" : r.macro.toFixed(0)} · Monetary {r.monetary == null ? "—" : r.monetary.toFixed(0)} · Sentiment {r.sentiment == null ? "—" : r.sentiment.toFixed(0)}</small>
+                    )}
                   </li>
                 ))}
               </ol>
