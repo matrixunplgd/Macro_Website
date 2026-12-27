@@ -210,12 +210,10 @@ def bias_changes(db: Session) -> list[dict]:
 
 
 @router.get("/currencies")
-def currencies(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
-    history = []
-    if True:
-        since = utcnow().date() - timedelta(days=365)
-        history = [{"currency": r.currency, "day": r.day, "total": r.total} for r in db.scalars(
-            select(CurrencyScore).where(CurrencyScore.day >= since, CurrencyScore.total.is_not(None)).order_by(CurrencyScore.day))]
+def currencies(db: Session = Depends(get_db)):
+    since = utcnow().date() - timedelta(days=365)
+    history = [{"currency": r.currency, "day": r.day, "total": r.total} for r in db.scalars(
+        select(CurrencyScore).where(CurrencyScore.day >= since, CurrencyScore.total.is_not(None)).order_by(CurrencyScore.day))]
     return {"limited": False, "scores": [score_json(r, True) for r in latest_scores(db)], "history": history}
 
 
