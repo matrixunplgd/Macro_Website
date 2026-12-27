@@ -66,10 +66,10 @@ def get(url: str, **kwargs) -> httpx.Response:
 
 # --- BIS central-bank policy rates: all eight FX currencies -------------------
 def fetch_bis_policy(db: Session) -> int:
-    url = ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/"
-           "D.US+XM+JP+GB+CH+CA+AU+NZ")
-    response = get(url, headers={"Accept": "application/vnd.sdmx.data+csv;version=1.0.0"},
-                   params={"lastNObservations": 500})
+    # Use the documented BIS v1 endpoint. The former v2/dataflow route
+    # returned HTTP 503 for this dataflow in production.
+    url = "https://stats.bis.org/api/v1/data/WS_CBPOL/."
+    response = get(url, params={"startPeriod": "2020-01-01", "format": "csvfile"})
     return save_series(db, parse_bis_policy_csv(response.text), "bis_policy")
 
 
