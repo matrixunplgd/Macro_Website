@@ -90,3 +90,44 @@ The next code change should implement and test one complete official source adap
 **Deliberate ingestion gate:** Eurostat documents that its API serves the latest dataset version and does not provide historical dataset versioning. Its dataset-level `updated` timestamp is not a reliable release timestamp for each historical observation. Therefore this adapter is snapshot-only and is not registered in `COLLECTORS`; it cannot populate scoring observations or influence currency scores. Do not approve the source or wire it into scoring until an exact, auditable observation publication-date mapping (or a versioned point-in-time feed) is available.
 
 This is required for the 2–5 day FX horizon: historical backtests must not see revised data before it was actually published.
+
+
+## 6. Current implementation status and release gates (27 December 2026)
+
+The following is the actual state of the repository, not a proposed or assumed integration.
+
+| Currency | Automated production sources currently scheduled | Macro scoring history | Policy / expectations | Release gate |
+|---|---|---|---|---|
+| USD | CFTC positioning; US Treasury yield curve collector (source not approved for display) | BLS parser only; ingestion disabled until exact release dates are joined | No complete official policy/forward path collector | Add point-in-time CPI, labour and GDP releases; add approved policy-rate history |
+| EUR | ECB reference FX rates | Eurostat parser only; snapshot is not persisted to scoring | No complete ECB policy-rate / OIS path collector | Add publication-date-safe HICP, labour and GDP plus policy-rate history |
+| JPY | Japan MOF yield collector (source not approved for display) | None | None | Add dated official CPI, labour, GDP and BoJ policy-rate series |
+| GBP | None | None | None | Add ONS release-dated macro series and BoE policy-rate history |
+| CHF | None | None | None | Add FSO/SNB release-dated macro series and SNB policy-rate history |
+| CAD | BoC benchmark-yield collector (source not approved for display) | None | None | Review Valet source permissions; add dated Statistics Canada macro and BoC policy rates |
+| AUD | None | None | None | Add ABS release-dated macro series and RBA cash-rate history |
+| NZD | None | None | None | Add Stats NZ release-dated macro series and RBNZ OCR history |
+
+### What is now implemented
+
+- `GET /api/v1/coverage` computes score readiness for all eight currencies from approved data as of the requested calculation date.
+- The Data health page now shows each currency's total/macro/monetary/sentiment readiness and the history count, latest publication date, age and eligibility of each scoring macro indicator.
+- The diagnostic calls the existing scoring functions without saving scores, changing weights, inventing observations or bypassing source approval.
+- The backend test suite checks the empty-production-database case: missing inputs remain missing, no currency is falsely scoreable, and the existing 0.4 / 0.4 / 0.2 weights are unchanged.
+
+### Data handling rules that remain mandatory
+
+1. A reference period is not a publication date. Never assign an estimated release date to CPI, jobs or GDP and then feed it into a 2–5 day strategy.
+2. A latest-snapshot API is useful for current descriptive research, but cannot by itself reconstruct what a trader knew on a historical date. Eurostat's current API documentation explicitly describes a latest-dataset service without version history; its APIs are free, but the existing adapter therefore remains outside scoring until a release-date/vintage-safe method is available.
+3. No source is auto-approved merely because its API is free. Review the terms, source ownership, redistribution rights and required attribution before publishing data.
+4. Market-implied policy expectations are a separate input from official macro releases. RateProbability remains a manual OIS cross-check; Polymarket remains disabled pending written data-use permission; Trading Economics remains excluded from the $0/month automated stack.
+5. A currency score is not a recommendation. If the minimum coverage threshold is not met, the score must remain unavailable.
+
+### Next implementation gates
+
+- [ ] Obtain or implement exact publication-date mappings for the macro series of each central bank economy.
+- [ ] Add and test official policy-rate history for all eight central banks.
+- [ ] Add market-based forward/OIS pricing only from a provider whose API and redistribution terms permit this use.
+- [ ] Review and document each official source's licence before changing its `redistribution_allowed` flag.
+- [ ] Run the collectors against a clean production database, verify every currency's coverage endpoint, then review the first live scores before enabling automatic setup generation.
+
+This release intentionally does not claim full eight-currency macro coverage. The new coverage endpoint makes the gaps visible so an empty score cannot be mistaken for a neutral or valid signal.
