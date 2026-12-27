@@ -14,7 +14,8 @@ def allowed_sources(db: Session) -> set[str]:
 
 def series(db: Session, kind: str, since: date | None = None, include_private: bool = False) -> dict[str, list[tuple[date, float]]]:
     """key -> [(day, value)] sorted by day."""
-    sources = allowed_sources(db) | ({"te_private"} if include_private else set())\n    query = select(Series).where(Series.kind == kind, Series.source.in_(sources)).order_by(Series.day, Series.id)
+    sources = allowed_sources(db) | ({"te_private"} if include_private else set())
+    query = select(Series).where(Series.kind == kind, Series.source.in_(sources)).order_by(Series.day, Series.id)
     if since:
         query = query.where(Series.day >= since)
     out: dict[str, dict[date, float]] = defaultdict(dict)
@@ -32,7 +33,8 @@ def observations(db: Session, currency: str | None = None, indicator: str | None
                  as_of: date | None = None, include_private: bool = False) -> list[Observation]:
     """Latest revision of each reference period, sorted by period.
     `as_of` reconstructs what was known on a given date."""
-    sources = allowed_sources(db) | ({"te_private"} if include_private else set())\n    query = select(Observation).where(Observation.status == "valid", Observation.source.in_(sources))
+    sources = allowed_sources(db) | ({"te_private"} if include_private else set())
+    query = select(Observation).where(Observation.status == "valid", Observation.source.in_(sources))
     if currency:
         query = query.where(Observation.currency == currency)
     if indicator:
