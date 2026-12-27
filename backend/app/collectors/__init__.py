@@ -94,7 +94,7 @@ def fetch_boc(db: Session) -> int:
 
     url = "https://www.bankofcanada.ca/valet/observations/group/bond_yields_benchmark/json"
     added = save_series(db, parse_boc(get(url, params={"recent": 260}).json()), "boc")
-    policy_url = "https://www.bankofcanada.ca/valet/observations/V122530/json"
+    policy_url = "https://www.bankofcanada.ca/valet/observations/V39079/json"
     policy = get(policy_url, params={"recent": 5000}).json()
     return added + save_series(db, parse_policy_rate(policy), "boc")
 
