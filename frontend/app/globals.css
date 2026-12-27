@@ -199,3 +199,11 @@ th button { font-size: 13px; }
 .nav-tools summary::after { content: "+"; float: right; color: var(--muted); }
 .nav-tools[open] summary::after { content: "−"; }
 .nav-tools a { margin-left: 4px; }
+
+
+.source-permission { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+.source-permission > div { min-width: 0; }
+.source-permission p { margin: 3px 0; }
+.source-permission button { flex-shrink: 0; }
+button.secondary { background: #202b40; border-color: #3b4963; }
+@media (max-width: 560px) { .source-permission { align-items: flex-start; flex-direction: column; } }
