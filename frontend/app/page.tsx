@@ -1,18 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { api, day, stamp, useApi } from "@/lib/api";
-import { useAuth } from "@/components/shell";
+
+import { day, stamp, useApi } from "@/lib/api";
 import { Badge, Card, Ccy, Page, PairLink, Ring, SignInPrompt, Table } from "@/components/ui";
 
 export default function Dashboard() {
   const { data, error } = useApi("/dashboard");
-  const { user } = useAuth();
-  const [hidden, setHidden] = useState<string[]>([]);
-  useEffect(() => {
-    if (user) api("/me/settings").then((s) => setHidden(s.preferences.dashboard.hidden)).catch(() => {});
-  }, [user]);
-  const show = (key: string) => !hidden.includes(key);
+  const show = (_key: string) => true;
   const scoredCount = data?.ranking?.filter((r: any) => r.total !== null).length ?? 0;
 
   return (
