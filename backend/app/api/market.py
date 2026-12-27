@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..catalog import CURRENCIES, INDICATORS, PAIRS, classify, entry_method
+from ..catalog import CURRENCIES, INDICATORS, MACRO_SCORE_INDICATORS, PAIRS, classify, entry_method
 from ..collectors import cftc_cot
 from ..db import get_db
 from ..engine import scanner
@@ -110,9 +110,8 @@ def coverage(db: Session = Depends(get_db)):
     currencies = []
     for currency in CURRENCIES:
         indicators = []
-        for code, (label, unit, frequency, _direction) in INDICATORS.items():
-            if code == "gdp_qoq":
-                continue  # display-only indicator; excluded from the scoring model
+        for code in MACRO_SCORE_INDICATORS:
+            label, unit, frequency, _direction = INDICATORS[code]
             rows = data.observations(db, currency, code, as_of=today)
             history = [row for row in rows if row.published >= today - timedelta(days=5 * 366)]
             last = history[-1] if history else None
