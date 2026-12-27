@@ -28,7 +28,7 @@ A pure Polymarket response parser and a research page are present, but automated
 
 - A pure parser and offline tests handle JSON-encoded outcomes and outcomePrices arrays, matching labels to prices by index.
 - The parser can classify hike / cut / hold outcomes, but no live fetch is scheduled and no Polymarket data is persisted.
-- Automated ingestion is explicitly fail-closed until written data-use permission is obtained. The current Terms prohibit automated extraction and impose restrictions on data use/distribution by capital-markets clients and market-data distributors without an agreement.
+- Automated ingestion is explicitly fail-closed until written data-use permission is obtained. The current [Terms of Use](https://polymarket.com/tos) prohibit automated extraction and impose restrictions on data use/distribution by capital-markets clients and market-data distributors without an agreement.
 - The research page links to Polymarket but shows no feed values until lawful access and publication rights are confirmed.
 - Prediction-market odds can be thin, event-specific, binary, or mutually exclusive; liquidity, event wording, resolution rules and the market's end date must be checked. These odds are not an OIS curve and must not be interpreted as a bank forecast.
 - Endpoint: GET /api/v1/rate-pricing. It currently returns null coverage until a permitted feed is configured.
