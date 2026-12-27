@@ -220,7 +220,7 @@ def currencies(db: Session = Depends(get_db), user: User | None = Depends(option
 
 
 @router.get("/indicators")
-def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = Depends(get_db)):
+def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = Depends(get_db),\n                user: User | None = Depends(optional_user)):
     if currency not in CURRENCIES or indicator not in INDICATORS:
         raise HTTPException(404, "Unknown currency or indicator")
     label, unit, frequency, _ = INDICATORS[indicator]
