@@ -248,7 +248,7 @@ def test_paste_import():
     text = '[Currency](https://tradingeconomics.com/united-states/x)\t106\t106\t165\t70.7\t\tDec/26\n[Stock Market](https://tradingeconomics.com/united-states/x)\t7431\t7378\t7845\t4.4\tpoints\tDec/26\n[GDP Growth Rate](https://tradingeconomics.com/united-states/x)\t4.3\t2.2\t34.9\t-28\tpercent\tSep/26\n[GDP Annual Growth Rate](https://tradingeconomics.com/united-states/x)\t2.3\t2.2\t13.4\t-7.4\tpercent\tSep/26\n[Unemployment Rate](https://tradingeconomics.com/united-states/x)\t4\t4.1\t14.8\t2.5\tpercent\tNov/26\n[Non Farm Payrolls](https://tradingeconomics.com/united-states/x)\t-6\t144\t4631\t-20469\tThousand\tNov/26\n[Inflation Rate](https://tradingeconomics.com/united-states/x)\t3.7\t3.7\t23.7\t-15.8\tpercent\tNov/26\n[Inflation Rate MoM](https://tradingeconomics.com/united-states/x)\t-0.1\t0.4\t2\t-1.8\tpercent\tNov/26\n[Interest Rate](https://tradingeconomics.com/united-states/x)\t4.25\t4\t20\t0.25\tpercent\tDec/26'
     for variant in (text, __import__("re").sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text).replace("\t", " ")):
         rows = {r["code"]: r for r in parse("USD", variant)}
-        assert sorted(rows) == ["cpi_yoy", "equity", "gdp_qoq", "gdp_yoy", "jobs_change", "policy_rate", "unemployment"]
+        assert sorted(rows) == ["cpi_mom", "cpi_yoy", "equity", "gdp_qoq", "gdp_yoy", "jobs_change", "policy_rate", "unemployment"]
         assert rows["jobs_change"]["value"] == -6 and rows["policy_rate"]["value"] == 4.25
         assert rows["gdp_yoy"]["previous_period"] == date(2026, 6, 1)
     for bad in (("EUR", text), ("USD", "nothing here")):
