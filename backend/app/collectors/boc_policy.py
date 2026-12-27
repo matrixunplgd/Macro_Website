@@ -5,7 +5,7 @@ from scoring/public display until the source's terms have been reviewed.
 """
 from datetime import date
 
-SERIES_ID = "V122530"  # Bank Rate; not the overnight target rate.
+SERIES_ID = "V39079"  # Target for the overnight rate; official BoC policy target.
 
 
 def parse_policy_rate(payload: dict) -> list[tuple[str, str, date, float]]:
