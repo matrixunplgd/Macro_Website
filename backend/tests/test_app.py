@@ -318,6 +318,26 @@ def test_display_only_macro_context_never_enters_the_macro_score():
     score, coverage, factors = scoring.macro_component("EUR", {"manufacturing_pmi": points}, day)
     assert score is None and coverage == 0 and factors == []
 
+
+def test_trading_economics_private_source_is_admin_only():
+    public = TestClient(app)
+    admin = TestClient(app)
+    signup(admin, "te-admin@example.com")
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "te-admin@example.com"))
+        user.role = "admin"
+        save_observation(db, "EUR", "cpi_yoy", date(2026, 11, 1), date(2026, 12, 27), 3.7, "te_private")
+        save_series(db, [("policy_rate", "EUR", date(2026, 12, 27), 2.9)], "te_private")
+        db.commit()
+    public_rows = public.get("/api/v1/indicators?currency=EUR&indicator=cpi_yoy").json()["rows"]
+    admin_rows = admin.get("/api/v1/indicators?currency=EUR&indicator=cpi_yoy").json()["rows"]
+    assert public_rows == []
+    assert len(admin_rows) == 1 and admin_rows[0]["actual"] == 3.7
+    public_eur = next(row for row in public.get("/api/v1/central-banks").json() if row["currency"] == "EUR")
+    admin_eur = next(row for row in admin.get("/api/v1/central-banks").json() if row["currency"] == "EUR")
+    assert public_eur["rate"] is None
+    assert admin_eur["rate"] == 2.9
+
 def test_csv_refused_on_demo_database():
     header = "kind,key,day,value\n"
     with SessionLocal() as db:
