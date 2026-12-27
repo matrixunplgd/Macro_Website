@@ -44,7 +44,7 @@ export default function DataHealth() {
           </Card>
         </>}
         {coverageError && <Notice tone="warn">Detailed coverage diagnostics are temporarily unavailable.</Notice>}
-        <Card title="Approved sources">
+        <Card title="Approved sources">\n          <p className="muted">BIS policy-rate observations cover USD, EUR, JPY, GBP, CHF, CAD, AUD and NZD. Attribution: Bank for International Settlements (BIS), Central bank policy rates. The BIS does not endorse this application; its statistics are provided without an additional charge to users.</p>
           <Table rows={approved} empty="No source is currently approved for display and scoring." columns={[
             { key: "name", label: "Source" },
             { key: "last_success", label: "Last successful collection", render: (r: any) => stamp(r.last_success) },
