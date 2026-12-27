@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..catalog import INDICATORS
 from ..models import Series
-from . import approx_release, save_observation, save_series
+from . import save_observation, save_series
 
 SOURCE = "te_private"
 SLUGS = {"EUR": "euro-area", "GBP": "united-kingdom", "AUD": "australia", "NZD": "new-zealand",
@@ -40,7 +40,10 @@ def parse(currency: str, text: str) -> list[dict]:
         raise ValueError(f"This text comes from the {SLUGS[other[0]]} page, not {SLUGS[currency]}.")
     rows = []
     for line in text.splitlines():
-        match = ROW.match(re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line))
+        # Trading Economics tables may arrive as tabs, plain text, or Markdown pipes.
+        line = line.strip().strip("|").replace("|", "\\t").replace("**", "")
+        line = re.sub(r"\\[([^\\]]+)\\]\\([^)]*\\)", r"\\1", line)
+        match = ROW.match(line)
         if not match or match[7] not in MONTHS:
             continue
         name, unit = match[1].strip(), match[6].lower()
@@ -81,7 +84,8 @@ def save(db: Session, currency: str, rows: list[dict], today: date) -> int:
             save_series(db, [(r["code"], key, today, r["value"])], SOURCE)
             continue
         for period, value in ((r["previous_period"], r["previous"]), (r["period"], r["value"])):
-            published = max(period, approx_release(period, today))
-            save_observation(db, currency, r["code"], period, published, value, SOURCE)
+            # A pasted country table gives reference periods, not exact release dates.
+            # Record the capture date as publication/availability; never fabricate a release date.
+            save_observation(db, currency, r["code"], period, today, value, SOURCE)
     db.commit()
     return len(rows)
