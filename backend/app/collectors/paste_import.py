@@ -41,8 +41,8 @@ def parse(currency: str, text: str) -> list[dict]:
     rows = []
     for line in text.splitlines():
         # Trading Economics tables may arrive as tabs, plain text, or Markdown pipes.
-        line = line.strip().strip("|").replace("|", "\\t").replace("**", "")
-        line = re.sub(r"\\[([^\\]]+)\\]\\([^)]*\\)", r"\\1", line)
+        line = line.strip().strip("|").replace("|", "\t").replace("**", "")
+        line = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line)
         match = ROW.match(line)
         if not match or match[7] not in MONTHS:
             continue
