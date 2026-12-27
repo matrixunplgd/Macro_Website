@@ -273,4 +273,5 @@ def set_source_approval(key: str, body: SourceApproval, db: Session = Depends(ge
     source.redistribution_allowed = body.approved
     source.checked_on = utcnow().date()
     db.commit()
+    pipeline.run(db)
     return {"key": source.key, "approved": source.redistribution_allowed, "checked_on": source.checked_on}
