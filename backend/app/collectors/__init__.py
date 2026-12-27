@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from ..catalog import CURRENCIES, PAIRS
 from ..models import Observation, Series, Source, utcnow
-from . import cftc_cot, polymarket
+from . import cftc_cot
 
 log = logging.getLogger("fxmi.collect")
 
@@ -177,7 +177,7 @@ def fetch_cftc(db: Session) -> int:
 # BLS is intentionally excluded: its public series response does not provide
 # exact per-observation release timestamps. Re-enable only after a validated
 # release-calendar join is implemented and covered by point-in-time tests.
-COLLECTORS = {"cftc": fetch_cftc, "ecb": fetch_ecb, "boc": fetch_boc, "ustreasury": fetch_treasury, "mof_japan": fetch_mof, "polymarket": polymarket.fetch}
+COLLECTORS = {"cftc": fetch_cftc, "ecb": fetch_ecb, "boc": fetch_boc, "ustreasury": fetch_treasury, "mof_japan": fetch_mof}
 
 
 def collect_all(db: Session) -> None:
