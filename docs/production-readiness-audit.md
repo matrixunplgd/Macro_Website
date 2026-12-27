@@ -10,11 +10,11 @@ This audit is based on the current `main` branch. The scoring formulas and weigh
 
 The scoring engine requires at least 70% weighted coverage before it publishes a total score (`backend/app/engine/scoring.py`). Missing components are not silently replaced with neutral values; this is the correct fail-closed behavior and should be preserved.
 
-The current collector registry contains six connectors: CFTC, ECB, Bank of Canada, US Treasury, Japan MOF and BLS. Their actual coverage is much narrower than the eight-currency scoring universe:
+The current collector registry contains five connectors: CFTC, ECB, Bank of Canada, US Treasury and Japan MOF. BLS parsing is retained, but BLS ingestion is disabled because its series response does not carry exact observation-level release dates. Their actual coverage is much narrower than the eight-currency scoring universe:
 
 - ECB supplies reference FX rates, not euro-area inflation, employment, GDP or policy-rate expectations.
 - BLS supplies selected US CPI, unemployment and payroll series only.
-- Bank of Canada, US Treasury and Japan MOF connectors supply selected bond yields, not a complete cross-country policy-rate/expectations dataset.
+- Bank of Canada supplies selected benchmark yields and the official target for the overnight rate (Valet series V39079); US Treasury and Japan MOF supply selected bond yields. This is still not a complete cross-country policy-rate/expectations dataset.
 - CFTC supplies futures positioning; the USD series is explicitly treated as a dollar-index proxy and is not scored as direct USD positioning.
 - No collector currently supplies the global equity, VIX and gold inputs required for the risk-regime calculation.
 - No comprehensive official macro series coverage exists for GBP, CHF, CAD, AUD and NZD.
@@ -29,7 +29,7 @@ In `catalog.py`, only CFTC, ECB and synthetic demo data are approved by default.
 
 ### 3. Publication-time accuracy needs improvement before expanding macro feeds
 
-The BLS connector estimates historical release dates using an approximate day in the following month. That is not precise enough for strict point-in-time backtests or release-sensitive trading decisions. A future connector should store the actual publication timestamp (and revisions) from an authoritative release calendar/API. Do not treat estimated dates as verified release timestamps.
+The BLS parser is retained, but ingestion is disabled because the selected public series response does not provide exact observation-level publication dates. Re-enable only after joining authoritative release timestamps and testing revisions and no-look-ahead behavior.
 
 ### 4. Scoring assumptions are not calibrated evidence
 
@@ -53,4 +53,6 @@ The API returns detailed component scores, coverage, history and explanations on
 
 - Repaired the malformed `.gitignore` so secrets, local databases, caches and build artifacts are ignored.
 - No scoring formulas, weights, thresholds, database schema, existing production data or Docker volumes were changed.
-- Runtime tests and frontend build have not yet been run in this environment.
+- Added an official Bank of Canada target-overnight-rate parser (Valet V39079) with offline tests; the BoC source remains unapproved and therefore hidden from scoring/display until terms review.
+- Added a coverage diagnostic endpoint and dashboard to show missing/stale inputs without changing weights.
+- Latest prior CI run passed backend tests and frontend build; new BoC collector changes are awaiting the current CI run.
