@@ -25,9 +25,14 @@ from .services import pipeline
 
 def init(db) -> None:
     for key, (name, url, allowed) in SOURCES.items():
-        if db.get(Source, key) is None:
-            db.add(Source(key=key, name=name, terms_url=url, redistribution_allowed=allowed,
-                          checked_on=utcnow().date() if allowed else None))
+        source = db.get(Source, key)
+        if source is None:
+            source = Source(key=key)
+            db.add(source)
+        source.name, source.terms_url = name, url
+        source.redistribution_allowed = allowed
+        if allowed and source.checked_on is None:
+            source.checked_on = utcnow().date()
     db.commit()
 
 
