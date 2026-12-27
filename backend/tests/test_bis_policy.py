@@ -63,7 +63,7 @@ D,NZ,2026-12-21,2.50
         text = payload
 
     def fake_get(url, **kwargs):
-        assert url == "https://stats.bis.org/api/v1/data/WS_CBPOL/%2E"
+        assert url == "https://stats.bis.org/api/v1/data/WS_CBPOL/D.US+XM+JP+GB+CH+CA+AU+NZ"
         assert kwargs["params"] == {"startPeriod": "2020-01-01", "format": "csvfile"}
         return Response()
 
