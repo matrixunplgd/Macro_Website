@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from ..catalog import CURRENCIES, PAIRS
 from ..models import Observation, Series, Source, utcnow
 from . import cftc_cot
+from .bis_policy import parse_bis_policy_csv
 
 log = logging.getLogger("fxmi.collect")
 
@@ -60,6 +61,15 @@ def get(url: str, **kwargs) -> httpx.Response:
                          headers={"User-Agent": "FXMacroIntelligence/1.0"}, **kwargs)
     response.raise_for_status()
     return response
+
+
+# --- BIS central-bank policy rates: all eight FX currencies -------------------
+def fetch_bis_policy(db: Session) -> int:
+    url = ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/"
+           "D.US+XM+JP+GB+CH+CA+AU+NZ")
+    response = get(url, headers={"Accept": "application/vnd.sdmx.data+csv;version=1.0.0"},
+                   params={"startPeriod": "1980-01-01"})
+    return save_series(db, parse_bis_policy_csv(response.text), "bis_policy")
 
 
 # --- ECB euro reference rates -> all 28 crosses (derived values) ---------------
@@ -182,7 +192,7 @@ def fetch_cftc(db: Session) -> int:
 # BLS is intentionally excluded: its public series response does not provide
 # exact per-observation release timestamps. Re-enable only after a validated
 # release-calendar join is implemented and covered by point-in-time tests.
-COLLECTORS = {"cftc": fetch_cftc, "ecb": fetch_ecb, "boc": fetch_boc, "ustreasury": fetch_treasury, "mof_japan": fetch_mof}
+COLLECTORS = {"bis_policy": fetch_bis_policy, "cftc": fetch_cftc, "ecb": fetch_ecb, "boc": fetch_boc, "ustreasury": fetch_treasury, "mof_japan": fetch_mof}
 
 
 def collect_all(db: Session) -> None:
