@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Card, Page, Table } from "@/components/ui";
+import { Card, Page, Table } from "@/components/ui";
 import { day, fmt, useApi } from "@/lib/api";
 
 export default function RatePricing() {
