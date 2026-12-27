@@ -64,7 +64,8 @@ def parse(currency: str, text: str) -> list[dict]:
                     continue  # a percentage change is not a number of jobs
                 value, previous = value * THOUSANDS[unit], previous * THOUSANDS[unit]
             # New Zealand publishes prices and labour data by quarter, not by month.
-            frequency = INDICATORS[code][2]\n            step = 12 if frequency == "annual" else 3 if currency == "NZD" or frequency == "quarterly" else 1
+            frequency = INDICATORS[code][2]
+            step = 12 if frequency == "annual" else 3 if currency == "NZD" or frequency == "quarterly" else 1
             rows.append({"label": name, "code": code, "value": value, "previous": previous,
                          "period": period, "previous_period": months_before(period, step)})
         elif name == "Interest Rate":
