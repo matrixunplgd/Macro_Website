@@ -1,20 +1,6 @@
-"""Read-only Polymarket macro-rate pricing collector.
-
-Prediction-market prices are crowd probabilities, not OIS forwards or forecasts.
-They are stored separately from policy_rate/expected_rate and never enter scoring.
-"""
+"""Pure parser for Polymarket rate-market fixtures; live ingestion is disabled by terms review."""
 import json
-import logging
 from datetime import date, datetime, timezone
-
-import httpx
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
-from ..models import Series, utcnow
-
-log = logging.getLogger("fxmi.collect.polymarket")
-URL = "https://gamma-api.polymarket.com/events"
 BANKS = {
     "USD": ("fed", "federal reserve", "fomc"),
     "EUR": ("ecb", "european central bank"),
@@ -66,7 +52,7 @@ def _probability(value):
 
 def parse_events(events: list[dict], today: date | None = None) -> dict[str, dict]:
     """Return nearest active decision event per currency, without inventing probabilities."""
-    today = today or utcnow().date()
+    today = today or datetime.now(timezone.utc).date()
     candidates = {}
     for event in events:
         title = str(event.get("title") or event.get("question") or "")
@@ -118,7 +104,7 @@ def parse_events(events: list[dict], today: date | None = None) -> dict[str, dic
     return candidates
 
 
-def fetch(db: Session) -> int:
+def fetch(_db=None) -> int:
     """Fail closed: do not automate data access without written permission.
 
     Polymarket terms restrict automated extraction and use/distribution by
