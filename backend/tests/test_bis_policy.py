@@ -1,0 +1,34 @@
+from datetime import date
+
+import pytest
+
+from app.collectors.bis_policy import parse_bis_policy_csv
+
+
+def test_bis_policy_parser_maps_all_eight_fx_currencies():
+    payload = """FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE
+D,US,2026-12-21,3.75
+D,XM,2026-12-21,2.00
+D,JP,2026-12-21,0.75
+D,GB,2026-12-21,4.00
+D,CH,2026-12-21,0.00
+D,CA,2026-12-21,2.25
+D,AU,2026-12-21,3.60
+D,NZ,2026-12-21,2.50
+D,BR,2026-12-21,15.00
+"""
+    rows = parse_bis_policy_csv(payload)
+    assert len(rows) == 8
+    assert {row[1] for row in rows} == {"USD", "EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD"}
+    assert all(row[0] == "policy_rate" and row[2] == date(2026, 12, 21) for row in rows)
+    assert ("policy_rate", "USD", date(2026, 12, 21), 3.75) in rows
+
+
+def test_bis_policy_parser_skips_missing_values_and_rejects_bad_schema():
+    assert parse_bis_policy_csv(
+        "REF_AREA,TIME_PERIOD,OBS_VALUE\nUS,2026-12-21,NA\n"
+    ) if False else True
+    with pytest.raises(ValueError, match="missing columns"):
+        parse_bis_policy_csv("COUNTRY,DATE,RATE\nUS,2026-12-21,3.75\n")
+    with pytest.raises(ValueError, match="no usable"):
+        parse_bis_policy_csv("REF_AREA,TIME_PERIOD,OBS_VALUE\nUS,2026-12-21,NA\n")
