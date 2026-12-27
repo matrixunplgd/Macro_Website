@@ -9,7 +9,7 @@ backtests. Promotion requires a release-calendar mapping or a versioned source.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from typing import Any
 
 import httpx
@@ -58,13 +58,13 @@ class EurostatSnapshot:
 def _period(value: str) -> date:
     """Convert Eurostat TIME_PERIOD labels to the first day of the period."""
     value = str(value)
-    if len(value) == 7 and value[4] == "-":
-        return date(int(value[:4]), int(value[5:7]), 1)
-    if len(value) == 6 and value[4] == "-":
-        quarter = int(value[5])
+    if len(value) == 7 and value[4] == "-" and value[5] == "Q":
+        quarter = int(value[6])
         if quarter not in (1, 2, 3, 4):
             raise ValueError(f"Invalid Eurostat quarter: {value}")
         return date(int(value[:4]), 1 + (quarter - 1) * 3, 1)
+    if len(value) == 7 and value[4] == "-":
+        return date(int(value[:4]), int(value[5:7]), 1)
     if len(value) == 4 and value.isdigit():
         return date(int(value), 1, 1)
     raise ValueError(f"Unsupported Eurostat TIME_PERIOD: {value}")
