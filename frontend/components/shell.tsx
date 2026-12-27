@@ -16,16 +16,15 @@ const NAV: [string, [string, string][]][] = [
 
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [user] = useState<User | null>(null);
   const [status, setStatus] = useState<{
     demo: boolean;
     scores_day: string | null;
     data_health?: { status: string; sources_ok: number; sources_total: number };
   } | null>(null);
   const [open, setOpen] = useState(false);
-  const refresh = () => api("/auth/me").then((r) => setUser(r.user)).catch(() => setUser(null));
+  const refresh = () => {};
   useEffect(() => {
-    refresh();
     const loadStatus = () => api("/status").then(setStatus).catch(() => setStatus(null));
     loadStatus();
     const timer = window.setInterval(loadStatus, 60_000);
@@ -71,16 +70,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <span className={status?.demo ? "pill warn" : status?.data_health?.status === "healthy" ? "pill good" : "pill warn"}>
               {status?.demo ? "DEMO DATA — fictional figures" : status?.data_health?.status === "healthy" ? `Data checked · ${status.data_health.sources_ok}/${status.data_health.sources_total} sources · scores ${day(status.scores_day)}` : status?.data_health?.status === "waiting" ? "Waiting for first data collection" : `Data attention · scores ${day(status?.scores_day)}`}
             </span>
-            <span>
-              {user ? (
-                <>
-                  <span className="muted">{user.name || user.email}</span>{" "}
-                  <button className="link" onClick={() => api("/auth/logout", "POST").then(() => location.assign("/"))}>Sign out</button>
-                </>
-              ) : user === null ? (
-                <><Link href="/login">Sign in</Link> · <Link href="/signup">Sign up</Link></>
-              ) : null}
-            </span>
+            <span className="muted">Public access · No account required</span>
           </div>
           <main>{children}</main>
           <footer>Fundamental research tool. Not financial advice. No trade execution. Past results do not guarantee future results.</footer>
@@ -92,13 +82,5 @@ export default function Shell({ children }: { children: ReactNode }) {
 
 /** Pages that need an account. */
 export function Private({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
-  if (user === undefined) return <p className="muted">Loading…</p>;
-  if (!user)
-    return (
-      <div className="notice warn">
-        This page needs a free account. <Link href="/login">Sign in</Link> or <Link href="/signup">create one</Link>.
-      </div>
-    );
   return <>{children}</>;
 }
