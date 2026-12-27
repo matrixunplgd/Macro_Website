@@ -398,3 +398,48 @@ def test_usd_dollar_index_cot_is_not_scored_as_direct_usd_positioning():
     eur_score, eur_coverage, _ = sentiment_component("EUR", None, 0, cot, day)
     assert usd_score is None and usd_coverage == 0
     assert eur_score is not None and eur_coverage == 0.5
+
+
+@pytest.mark.parametrize("currency,slug,employment_label,unit,step", [
+    ("USD", "united-states", "Non Farm Payrolls", "Thousand", 1),
+    ("EUR", "euro-area", "Employment Change", "Thousand", 1),
+    ("GBP", "united-kingdom", "Employment Change", "Thousand", 1),
+    ("JPY", "japan", "Employment Change", "Thousand", 1),
+    ("CHF", "switzerland", "Employment Change", "Thousand", 1),
+    ("CAD", "canada", "Employment Change", "Thousand", 1),
+    ("AUD", "australia", "Employment Change", "Thousand", 1),
+    ("NZD", "new-zealand", "Employment Change", "Thousand", 3),
+])
+def test_trading_economics_paste_supports_all_eight_fx_currencies(
+    currency, slug, employment_label, unit, step
+):
+    from app.collectors.paste_import import parse
+
+    pasted = (
+        f"[Inflation Rate](https://tradingeconomics.com/{slug}/inflation-cpi)\t"
+        "3.1\t3.2\t10\t-1\tpercent\tNov/26\n"
+        f"[Unemployment Rate](https://tradingeconomics.com/{slug}/unemployment-rate)\t"
+        "4.2\t4.3\t15\t2\tpercent\tNov/26\n"
+        f"[{employment_label}](https://tradingeconomics.com/{slug}/employment-change)\t"
+        "25\t20\t500\t-100\t{unit}\tNov/26\n"
+        f"[GDP Growth Rate](https://tradingeconomics.com/{slug}/gdp-growth)\t"
+        "0.4\t0.3\t10\t-10\tpercent\tSep/26"
+    )
+    rows = {row["code"]: row for row in parse(currency, pasted)}
+    assert {"cpi_yoy", "unemployment", "jobs_change", "gdp_qoq"} <= rows.keys()
+    assert rows["jobs_change"]["value"] == 25
+    assert rows["cpi_yoy"]["previous_period"] == (
+        date(2026, 11 - step + 1, 1) if step == 1 else date(2026, 8, 1)
+    )
+    assert rows["gdp_qoq"]["previous_period"] == date(2026, 6, 1)
+
+
+def test_trading_economics_paste_rejects_a_different_fx_country_page():
+    from app.collectors.paste_import import parse
+
+    wrong_page = (
+        "[Inflation Rate](https://tradingeconomics.com/new-zealand/inflation-cpi)\t"
+        "3.1\t3.2\t10\t-1\tpercent\tNov/26"
+    )
+    with pytest.raises(ValueError, match="not united-states"):
+        parse("USD", wrong_page)
