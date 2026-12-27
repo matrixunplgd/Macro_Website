@@ -6,7 +6,7 @@ calibration. Bump MODEL_VERSION whenever one of them changes.
 from datetime import date, timedelta
 from statistics import mean, pstdev
 
-from ..catalog import CURRENCIES, INDICATORS
+from ..catalog import CURRENCIES, INDICATORS, MACRO_SCORE_INDICATORS
 
 MODEL_VERSION = "1.0.0"
 WEIGHTS = {"macro": 0.4, "monetary": 0.4, "sentiment": 0.2}
@@ -47,7 +47,7 @@ def change(points: Points, day: date, days: int, max_age: int = 10) -> float | N
 def macro_component(currency: str, indicators: dict[str, Points], day: date):
     """indicators: code -> [(published date, value)]. Returns (score, coverage, factors)."""
     scores, factors = [], []
-    codes = [c for c in INDICATORS if c != "gdp_qoq"]  # QoQ is display only
+    codes = list(MACRO_SCORE_INDICATORS)
     for code in codes:
         label, unit, frequency, sign = INDICATORS[code]
         points = [p for p in indicators.get(code, []) if day - timedelta(days=5 * 366) <= p[0] <= day]
