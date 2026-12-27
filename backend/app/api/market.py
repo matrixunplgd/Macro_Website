@@ -13,7 +13,7 @@ from ..db import get_db
 from ..engine import scanner
 from ..models import (BankUpdate, CurrencyScore, Event, Observation, PairScore, Series, Setup, SetupEvent, Source, User, utcnow)
 from ..security import current_user, optional_user
-from ..services import data, explain
+from ..services import data, explain, pipeline
 
 router = APIRouter(tags=["market"])
 
@@ -94,6 +94,71 @@ def status(db: Session = Depends(get_db)):
                             "approved_sources": len(approved), "failed_sources": sum(s["failing"] for s in sources),
                             "currencies_scored": scored, "currencies_total": len(CURRENCIES)},
             "sources": sources}
+
+
+@router.get("/coverage")
+def coverage(db: Session = Depends(get_db)):
+    """Explain score readiness from approved, point-in-time observations without changing weights."""
+    today = utcnow().date()
+    inputs = pipeline.Inputs(db)
+    scores = pipeline.score_currencies(db, inputs, today)
+
+    def latest(points):
+        eligible = [(day, value) for day, value in points if day <= today]
+        return {"day": eligible[-1][0], "value": eligible[-1][1]} if eligible else None
+
+    currencies = []
+    for currency in CURRENCIES:
+        indicators = []
+        for code, (label, unit, frequency, _direction) in INDICATORS.items():
+            if code == "gdp_qoq":
+                continue  # display-only indicator; excluded from the scoring model
+            rows = data.observations(db, currency, code, as_of=today)
+            history = [row for row in rows if row.published >= today - timedelta(days=5 * 366)]
+            last = history[-1] if history else None
+            age = (today - last.published).days if last else None
+            minimum = pipeline.scoring.MIN_HISTORY[frequency]
+            stale_after = pipeline.scoring.STALE_AFTER_DAYS[frequency]
+            indicators.append({
+                "code": code, "label": label, "unit": unit, "frequency": frequency,
+                "history_count": len(history), "minimum_history": minimum,
+                "latest_period": last.period if last else None,
+                "latest_published": last.published if last else None,
+                "age_days": age,
+                "fresh": age is not None and age <= stale_after,
+                "eligible": len(history) >= minimum and age is not None and age <= stale_after,
+            })
+
+        score = scores[currency]
+        policy = latest(inputs.policy.get(currency, []))
+        yield_2y = latest(inputs.yields.get(currency, []))
+        expected = latest(inputs.expected.get(currency, []))
+        cot = latest(inputs.cot.get(currency, []))
+        currencies.append({
+            "currency": currency,
+            "score": score["total"],
+            "score_eligible": score["total"] is not None,
+            "score_coverage": score["coverage"],
+            "macro_score": score["macro"],
+            "monetary_score": score["monetary"],
+            "sentiment_score": score["sentiment"],
+            "macro_indicators": indicators,
+            "policy_rate": policy,
+            "yield_2y": yield_2y,
+            "expected_rate": expected,
+            "cot_net": cot,
+        })
+
+    return {
+        "as_of": today,
+        "model_version": pipeline.scoring.MODEL_VERSION,
+        "weights_unchanged": dict(pipeline.scoring.WEIGHTS),
+        "minimum_total_coverage": pipeline.scoring.MIN_COVERAGE,
+        "currencies": currencies,
+        "scoreable_currencies": sum(1 for row in currencies if row["score_eligible"]),
+        "currency_count": len(currencies),
+        "note": "Missing or stale inputs are shown as missing; they are never replaced with neutral values. Macro indicators use their actual publication dates.",
+    }
 
 
 @router.get("/dashboard")
