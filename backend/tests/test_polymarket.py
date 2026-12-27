@@ -44,3 +44,18 @@ def test_bucket_does_not_guess_unknown_outcomes():
     assert _bucket("25 bps hike") == "hike"
     assert _bucket("Something else") is None
     assert _array("not json") == []
+
+
+def test_binary_threshold_probabilities_are_not_added_together():
+    events = [{
+        "title": "Fed Decision in March",
+        "endDate": "2027-03-17T18:00:00Z",
+        "markets": [
+            {"question": "Will the Fed hike by 25 bps?", "outcomes": '["Yes", "No"]',
+             "outcomePrices": '["0.40", "0.60"]', "liquidityNum": 100},
+            {"question": "Will the Fed hike by 50 bps?", "outcomes": '["Yes", "No"]',
+             "outcomePrices": '["0.20", "0.80"]', "liquidityNum": 500},
+        ],
+    }]
+    result = parse_events(events, today=date(2026, 12, 27))
+    assert result["USD"]["hike_prob"] == 0.20
