@@ -24,7 +24,7 @@ export default function RatePricing() {
             </Card>
           </div>
           <Card title="Next rate-decision markets">
-            <Table rows={data.rows} empty="No approved Polymarket data yet. The source is hidden until its terms are reviewed and approved." columns={[
+            <Table rows={data.rows} empty="No Polymarket feed is connected. Automated ingestion is disabled pending written data-use permission." columns={[
               { key: "currency", label: "Currency" },
               probability("hike_probability", "Hike odds"),
               probability("hold_probability", "Hold odds"),
@@ -38,7 +38,7 @@ export default function RatePricing() {
             <p><a href="https://rateprobability.com/central-banks/" target="_blank" rel="noreferrer">RateProbability</a> · OIS-derived meeting probabilities and implied policy paths.</p>
             <p><a href="https://docs.tradingeconomics.com/get_started/" target="_blank" rel="noreferrer">Trading Economics API</a> · broad macro history and calendar; paid API access.</p>
           </Card>
-          <div className="notice warn">Do not average Polymarket odds with OIS pricing. Check the exact event wording, resolution rules and liquidity. Missing values are unknown, not zero. These probabilities do not affect currency or pair scores.</div>
+          <div className="notice warn">Polymarket automated ingestion is currently disabled pending written permission under its terms. Do not average prediction-market odds with OIS pricing. Missing values are unknown, not zero. No Polymarket values affect currency or pair scores.</div>
         </>
       )}
     </Page>
