@@ -69,7 +69,7 @@ def fetch_bis_policy(db: Session) -> int:
     url = ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/"
            "D.US+XM+JP+GB+CH+CA+AU+NZ")
     response = get(url, headers={"Accept": "application/vnd.sdmx.data+csv;version=1.0.0"},
-                   params={"startPeriod": "1980-01-01"})
+                   params={"lastNObservations": 500})
     return save_series(db, parse_bis_policy_csv(response.text), "bis_policy")
 
 
