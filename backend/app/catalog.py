@@ -34,6 +34,7 @@ SOURCES = {
     "demo": ("Synthetic demo data (fictional)", "", True),
     "manual": ("Manual import (admin is responsible for rights)", "", False),
     "te_private": ("Trading Economics, pasted by hand (private use only)", "https://tradingeconomics.com/terms.aspx", False),
+    "bis_policy": ("Bank for International Settlements — Central bank policy rates", "https://data.bis.org/help/legal", True),
     "cftc": ("CFTC Commitments of Traders", "https://www.cftc.gov/WebPolicy/index.htm", True),
     "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html", True),
     "boc": ("Bank of Canada Valet", "https://www.bankofcanada.ca/terms/", False),
