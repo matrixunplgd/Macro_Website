@@ -90,8 +90,13 @@ def parse_boc(payload: dict) -> list[tuple]:
 
 
 def fetch_boc(db: Session) -> int:
+    from .boc_policy import parse_policy_rate
+
     url = "https://www.bankofcanada.ca/valet/observations/group/bond_yields_benchmark/json"
-    return save_series(db, parse_boc(get(url, params={"recent": 260}).json()), "boc")
+    added = save_series(db, parse_boc(get(url, params={"recent": 260}).json()), "boc")
+    policy_url = "https://www.bankofcanada.ca/valet/observations/V122530/json"
+    policy = get(policy_url, params={"recent": 5000}).json()
+    return added + save_series(db, parse_policy_rate(policy), "boc")
 
 
 # --- US Treasury par yield curve ------------------------------------------------
