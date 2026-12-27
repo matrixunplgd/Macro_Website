@@ -146,35 +146,24 @@ def parse_bls(payload: dict) -> dict[str, dict[date, float]]:
                 try:
                     values[date(int(item["year"]), int(item["period"][1:]), 1)] = float(item["value"])
                 except ValueError:
-                    pass  # BLS uses "-" for missing months
+                    pass
         out[BLS_SERIES[series["seriesID"]]] = values
     return out
 
 
 def fetch_bls(db: Session) -> int:
-    year = utcnow().year
-    response = httpx.post("https://api.bls.gov/publicAPI/v1/timeseries/data/", timeout=30,
-                          json={"seriesid": list(BLS_SERIES), "startyear": str(year - 6), "endyear": str(year)})
-    response.raise_for_status()
-    parsed = parse_bls(response.json())
-    today, added = utcnow().date(), 0
-    # The API gives no release date: the collection date is used as publication date.
-    for month, value in sorted(parsed.get("unemployment", {}).items()):
-        added += save_observation(db, "USD", "unemployment", month, approx_release(month, today), value, "bls")
-    cpi = parsed.get("cpi", {})
-    for month, value in sorted(cpi.items()):
-        before = cpi.get(month.replace(year=month.year - 1))
-        if before:
-            added += save_observation(db, "USD", "cpi_yoy", month, approx_release(month, today),
-                                      round((value / before - 1) * 100, 2), "bls")
-    jobs = sorted(parsed.get("payrolls", {}).items())
-    for (_, old), (month, new) in zip(jobs, jobs[1:]):
-        added += save_observation(db, "USD", "jobs_change", month, approx_release(month, today), round(new - old, 1), "bls")
-    return added
+    """Disabled: BLS series API data do not contain observation-level release dates.
+
+    The former implementation assigned estimated dates (around the 10th of the
+    following month), which can precede the actual release and create look-ahead
+    bias in a 2–5 day trading model. Keep the parser for offline use; do not
+    persist these observations until exact official release timestamps are joined.
+    """
+    raise RuntimeError("BLS ingestion is disabled until exact release timestamps are available")
 
 
 def approx_release(month: date, today: date) -> date:
-    """Estimated release date for history: around the 10th of the following month."""
+    """Legacy estimate only; never use this date for production ingestion/backtests."""
     following = date(month.year + month.month // 12, month.month % 12 + 1, 10)
     return min(following, today)
 
@@ -185,7 +174,10 @@ def fetch_cftc(db: Session) -> int:
     return cftc_cot.save(db, cftc_cot.parse(get(cftc_cot.URL, params=cftc_cot.params(today)).json()), today)
 
 
-COLLECTORS = {"cftc": fetch_cftc, "ecb": fetch_ecb, "boc": fetch_boc, "ustreasury": fetch_treasury, "mof_japan": fetch_mof, "bls": fetch_bls}
+# BLS is intentionally excluded: its public series response does not provide
+# exact per-observation release timestamps. Re-enable only after a validated
+# release-calendar join is implemented and covered by point-in-time tests.
+COLLECTORS = {"cftc": fetch_cftc, "ecb": fetch_ecb, "boc": fetch_boc, "ustreasury": fetch_treasury, "mof_japan": fetch_mof}
 
 
 def collect_all(db: Session) -> None:
