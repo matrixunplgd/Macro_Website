@@ -63,8 +63,8 @@ D,NZ,2026-12-21,2.50
         text = payload
 
     def fake_get(url, **kwargs):
-        assert "stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL" in url
-        assert kwargs["params"]["lastNObservations"] == 500
+        assert url == "https://stats.bis.org/api/v1/data/WS_CBPOL/."
+        assert kwargs["params"] == {"startPeriod": "2020-01-01", "format": "csvfile"}
         return Response()
 
     monkeypatch.setattr(collectors, "get", fake_get)
