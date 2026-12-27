@@ -41,6 +41,7 @@ SOURCES = {
     "bls": ("US Bureau of Labor Statistics", "https://www.bls.gov/developers/termsOfService.htm", False),
     "mof_japan": ("Ministry of Finance Japan", "https://www.mof.go.jp/english/", False),
     "eurostat": ("Eurostat statistical database (snapshot only; not point-in-time)", "https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-introduction", False),
+    "polymarket": ("Polymarket public prediction-market API (market-implied crowd odds)", "https://docs.polymarket.com/market-data/overview", False),
 }
 
 # How a figure reached the site. "Automatic" means fetched by a connector, not audited.
