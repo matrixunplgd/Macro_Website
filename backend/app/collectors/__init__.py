@@ -66,9 +66,10 @@ def get(url: str, **kwargs) -> httpx.Response:
 
 # --- BIS central-bank policy rates: all eight FX currencies -------------------
 def fetch_bis_policy(db: Session) -> int:
-    # Use the documented BIS v1 endpoint. The former v2/dataflow route
-    # returned HTTP 503 for this dataflow in production.
-    url = "https://stats.bis.org/api/v1/data/WS_CBPOL/%2E"  # Keep the SDMX all-series key; httpx normalises a literal '/.' away.
+    # Request the eight daily country/euro-area series explicitly. A wildcard
+    # key (".") was normalised away by HTTP clients and returned HTTP 503.
+    # Explicit SDMX keys also avoid downloading unrelated economies.
+    url = "https://stats.bis.org/api/v1/data/WS_CBPOL/D.US+XM+JP+GB+CH+CA+AU+NZ"
     response = get(url, params={"startPeriod": "2020-01-01", "format": "csvfile"})
     return save_series(db, parse_bis_policy_csv(response.text), "bis_policy")
 
