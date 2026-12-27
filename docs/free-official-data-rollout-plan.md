@@ -131,3 +131,16 @@ The following is the actual state of the repository, not a proposed or assumed i
 - [ ] Run the collectors against a clean production database, verify every currency's coverage endpoint, then review the first live scores before enabling automatic setup generation.
 
 This release intentionally does not claim full eight-currency macro coverage. The new coverage endpoint makes the gaps visible so an empty score cannot be mistaken for a neutral or valid signal.
+
+
+## Implementation status — BIS policy rates (27 December 2026)
+
+- Added a scheduled BIS WS_CBPOL SDMX connector for daily official policy rates mapped to USD, EUR (euro area), JPY, GBP, CHF, CAD, AUD and NZD.
+- Added an offline CSV parser test for all eight currency mappings, missing values, malformed schema and source registration.
+- Registered the BIS permitted-use terms and required attribution; the source is enabled for scoring/display subject to attribution and no-extra-charge/no-endorsement conditions.
+- Added a visible attribution statement to the Data Health page and README.
+- Policy-rate effective/reference dates are not announcement timestamps. The BIS series is not used as a market-implied expected-rate/OIS series.
+
+**Live validation gate:** the endpoint has not yet been successfully exercised by the application CI, and external monitoring has reported recent BIS API availability errors. The connector is therefore code-complete but not live-data-verified. Do not describe the policy-rate history as populated until a successful scheduled collection and per-currency freshness check are visible in /data-health.
+
+**Remaining:** release-dated macro CPI/jobs/GDP histories across eight currencies; comparable 2Y yields; global equity/VIX/gold inputs; and market-implied OIS pricing with legally usable free data.
