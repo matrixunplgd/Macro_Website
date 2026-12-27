@@ -20,20 +20,20 @@ BASE_URL = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
 DATASETS = {
     "hicp_yoy": {
         "code": "prc_hicp_minr",
-        "params": {"geo": "EA20", "unit": "RCH_A", "coicop": "CP00", "lang": "en"},
+        "params": {"geo": "EA21", "unit": "RCH_A", "coicop": "CP00", "lang": "en"},
         "indicator": "cpi_yoy",
         "frequency": "monthly",
     },
     "unemployment": {
         "code": "une_rt_m",
-        "params": {"geo": "EA20", "age": "Y15-74", "sex": "T", "s_adj": "SA",
+        "params": {"geo": "EA21", "age": "Y15-74", "sex": "T", "s_adj": "SA",
                    "unit": "PC_ACT", "lang": "en"},
         "indicator": "unemployment",
         "frequency": "monthly",
     },
     "gdp_qoq": {
         "code": "namq_10_gdp",
-        "params": {"geo": "EA20", "na_item": "B1GQ", "unit": "CLV_PCH_PRE",
+        "params": {"geo": "EA21", "na_item": "B1GQ", "unit": "CLV_PCH_PRE",
                    "s_adj": "SCA", "lang": "en"},
         "indicator": "gdp_qoq",
         "frequency": "quarterly",
