@@ -11,7 +11,7 @@ export const useAuth = () => useContext(Auth);
 
 const NAV: [string, [string, string][]][] = [
   ["Workspace", [["/", "Dashboard"], ["/currencies", "Currency strength"], ["/central-banks", "Central banks"], ["/calendar", "Economic calendar"], ["/setups", "Opportunities"], ["/alerts", "Tracking & alerts"]]],
-  ["Research tools", [["/brief", "Macro brief"], ["/indicators", "Economic indicators"], ["/yields", "Bond yields"], ["/sentiment", "Market sentiment"], ["/pairs", "Pair analysis"], ["/heatmaps", "Market heatmaps"], ["/scanner", "Forex scanner"], ["/watchlist", "Watchlist"], ["/performance", "Performance"], ["/settings", "Settings"], ["/data-health", "Data health"]]],
+  ["Research tools", [["/brief", "Macro brief"], ["/indicators", "Economic indicators"], ["/yields", "Bond yields"], ["/rate-pricing", "Rate pricing"], ["/sentiment", "Market sentiment"], ["/pairs", "Pair analysis"], ["/heatmaps", "Market heatmaps"], ["/scanner", "Forex scanner"], ["/watchlist", "Watchlist"], ["/performance", "Performance"], ["/settings", "Settings"], ["/data-health", "Data health"]]],
 ];
 
 export default function Shell({ children }: { children: ReactNode }) {
