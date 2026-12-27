@@ -1,5 +1,4 @@
 "use client";
-import { Private } from "@/components/shell";
 import { Card, Notice, Page, Table } from "@/components/ui";
 import { useApi } from "@/lib/api";
 
@@ -36,4 +35,4 @@ function Performance() {
   );
 }
 
-export default () => <Private><Performance /></Private>;
+export default Performance;
