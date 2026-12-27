@@ -295,8 +295,13 @@ def test_paste_import_markdown_table_and_snapshot_availability():
 | **Government Budget** | -3 | -3 | -0.5 | -7.3 | percent of GDP | Dec/25 |"""
     rows = parse("EUR", text)
     mapped = {r["code"]: r["value"] for r in rows}
-    assert mapped == {"gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6,
-                      "cpi_yoy": 3.7, "policy_rate": 2.9}
+    assert mapped == {
+        "gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6, "cpi_yoy": 3.7,
+        "cpi_mom": -0.6, "business_confidence": -0.01, "manufacturing_pmi": 52.1,
+        "services_pmi": 50.9, "consumer_confidence": -16.1, "retail_sales_mom": 0.4,
+        "trade_balance": -18280, "current_account": 8.46, "current_account_gdp": 1.6,
+        "government_debt_gdp": 87.7, "government_budget": -3.0, "policy_rate": 2.9,
+    }
     captured = date(2026, 12, 27)
     with SessionLocal() as db:
         save(db, "EUR", rows, captured)
