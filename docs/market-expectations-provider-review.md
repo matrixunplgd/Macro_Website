@@ -12,13 +12,13 @@ Use three distinct layers and never blend their meaning:
 2. **Tradable market pricing (OIS / futures)** — the market-implied path for policy rates. This is the preferred expectation input.
 3. **Prediction-market odds and analyst consensus** — supplementary sentiment/context, not a substitute for OIS.
 
-The new Polymarket connector is supplementary only. It is deliberately excluded from the existing scoring engine and its weights.
+A pure Polymarket response parser and a research page are present, but automated collection is disabled pending written data-use permission. It is excluded from the existing scoring engine and its weights.
 
 ## Provider review
 
 | Provider | What it offers | Cost / access finding | Decision |
 |---|---|---|---|
-| Polymarket | Event markets with outcome prices, volume and liquidity; public Gamma read API | Public read API documented without API key | Integrate as a separate, unapproved-by-default probability feed |
+| Polymarket | Event markets with outcome prices, volume and liquidity; public Gamma read API | Read API is documented, but current Terms restrict automated extraction and use/distribution by capital-markets clients or market-data distributors absent written agreement | Parser/tests and link only; automated collection disabled pending written permission |
 | RateProbability | Meeting-by-meeting policy paths derived from OIS; probabilities, expected rate levels and net basis-point pricing | Free plan: six banks (Fed, ECB, BoJ, BoE, BoC, RBA), data refreshed 3 times daily. Trader plan adds RBNZ and SNB and more frequent updates; displayed price USD 22/month | Use as a manual cross-check in research; no scraping or automated ingestion without a documented public API and permission |
 | Trading Economics | Historical macro indicators, forecasts, yields, FX and economic calendar with actual / previous / consensus | API requires a subscription key. Published pricing shows a USD 49 trial week and Standard at USD 199/month; trial is not a free recurring plan | Do not make it a runtime dependency under the USD 0 budget. Manual/private-use imports remain unpublished |
 | Official statistical agencies | CPI, labour, GDP, national accounts and publication calendars | Generally free public datasets/APIs; terms and series metadata vary by institution | Primary production source, one jurisdiction at a time |
