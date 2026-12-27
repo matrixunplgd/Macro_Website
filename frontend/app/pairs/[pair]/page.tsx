@@ -1,5 +1,5 @@
 "use client";
-import { use, useState } from "react";
+import { use } from "react";
 import { Badge, Card, Notice, Page, Table } from "@/components/ui";
 import { fmt, pairName, signed, stamp, useApi } from "@/lib/api";
 
@@ -24,8 +24,7 @@ export default function PairPage({ params }: { params: Promise<{ pair: string }>
               </>
             )}
           </div>
-          {false ? null : (
-            <>
+          <>
               {data.setup && <Notice tone="good">Active setup: {data.setup.direction}, expires {stamp(data.setup.expires_at)}.</Notice>}
               <div className="grid">
                 <Card title="Currency comparison">
@@ -63,8 +62,7 @@ export default function PairPage({ params }: { params: Promise<{ pair: string }>
                   </Card>
                 ))}
               </div>
-            </>
-          )}
+          </>
         </>
       )}
     </Page>
