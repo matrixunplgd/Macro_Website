@@ -1,0 +1,127 @@
+# FX Macro Intelligence
+
+Plateforme d'analyse fondamentale Forex : 8 devises, 28 paires, scanner, setups, suivi de précision.
+Interface en anglais. Pas d'analyse technique, pas d'exécution d'ordres, pas de paiement.
+
+## Essayer avec Docker (le plus simple)
+
+Il faut Docker Desktop.
+
+```bash
+cp .env.example .env              # puis changer POSTGRES_PASSWORD (lettres et chiffres)
+docker compose up -d --build
+docker compose exec api python -m app.cli demo   # données FICTIVES, base vide uniquement
+```
+
+Ouvrir http://localhost:3000, créer un compte (mot de passe de 10 caractères minimum), puis :
+
+```bash
+docker compose exec api python -m app.cli admin votre@email.com
+```
+
+## Essayer sans Docker
+
+Python 3.11+ et Node 20.9+. Sans `DATABASE_URL`, une base SQLite locale est utilisée.
+
+```bash
+# Terminal 1 : API
+cd backend
+python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+alembic upgrade head
+python -m app.cli demo
+uvicorn app.main:app --port 8000
+
+# Terminal 2 : site
+cd frontend
+npm ci
+npm run dev
+
+# Terminal 3 (facultatif) : collecte, calculs, alertes
+cd backend && source .venv/bin/activate && python -m app.worker
+```
+
+## Passer aux vraies données
+
+Partir d'une **base vide**, sans la démo (`docker compose down -v` efface tout).
+
+1. `python -m app.cli init`
+2. Lire les conditions de chaque source, puis publier celles qui sont autorisées :
+   `python -m app.cli sources` puis `python -m app.cli approve-source boc`.
+   Une source non approuvée est collectée mais jamais affichée ni utilisée dans les scores.
+3. `python -m app.cli collect` puis `python -m app.cli recalculate`
+4. Importer le reste en CSV (modèles dans `data_templates/`), en ligne de commande ou dans Settings (admin) :
+   `python -m app.cli import observations fichier.csv`, puis `approve-source manual`.
+
+| Donnée | Connecteur automatique | Sinon |
+| --- | --- | --- |
+| Taux de change (28 paires) | BCE | |
+| Rendements CAD / USD / JPY | Banque du Canada / Trésor US / MOF Japon | EUR, GBP, CHF, AUD, NZD : CSV |
+| CPI, chômage, emplois US | BLS | GDP et 7 autres pays : CSV |
+| Banques centrales, calendrier, actions, VIX, or, positionnement | aucun | CSV |
+
+Une devise n'obtient un score que si au moins 70 % des entrées nécessaires existent
+(12 publications mensuelles ou 8 trimestrielles par indicateur). Sinon : « Insufficient data ».
+
+## Tests
+
+```bash
+cd backend && pip install -r requirements-dev.txt && python -m pytest
+cd frontend && npm run build
+```
+
+## Mise en ligne
+
+- HTTPS obligatoire, `COOKIE_SECURE=true`, `FRONTEND_URL` égal à l'adresse publique exacte.
+- Ne jamais exposer l'API (port 8000) directement ; seul le site est public.
+- Configurer SMTP : sans lui, les e-mails (confirmation, mot de passe oublié) sont écrits dans les journaux.
+- Telegram : créer un bot avec @BotFather et renseigner `TELEGRAM_BOT_TOKEN`.
+- Un seul processus `worker` et un seul processus API (la limitation des tentatives est en mémoire).
+- Prévoir des sauvegardes de PostgreSQL.
+
+## Limites connues
+
+- Les connecteurs sont testés sur des exemples, **pas contre les sites réels**. Vérifier avec `collect`.
+- Pondérations et seuils (`backend/app/engine/`) sont des hypothèses, à valider.
+- Jours fériés non pris en compte dans les sessions et les échéances.
+- BLS ne donne pas la date de publication : elle est estimée pour l'historique.
+- Cibles d'inflation (`backend/app/catalog.py`) à vérifier auprès de chaque banque centrale.
+- Pas de saisie manuelle de consensus sur une observation déjà importée.
+- L'explication par IA est facultative (`LLM_BASE_URL`, `LLM_MODEL`, serveur compatible OpenAI).
+- Aucune page de conditions d'utilisation ni de confidentialité : à rédiger avant ouverture au public.
+
+## Macro Brief (page /brief)
+
+Tableau des 8 banques centrales, humeur du marché et 3 plus grandes divergences.
+
+- Les données sont dans `backend/app/brief_data/brief.json` : c'est un relevé **manuel** daté, pas une collecte automatique.
+- Pour le mettre à jour : modifier les chiffres, les phrases (moins de 15 mots), `as_of` et les dates d'événements, puis `docker compose up -d --build api`.
+- Score = guidance (-2 à +2, jugement humain) + prix de marché (points de base d'ici fin 2027 / 25, plafonné à 2) + données (-1 à +1).
+- Après 14 jours, la page signale que le relevé est périmé.
+
+## Collecte de données réelles
+
+Le service `worker` démarre désormais avec `docker compose up -d --build` et lance une collecte immédiate, puis une collecte toutes les heures. Il est séparé de l'API et ne faut lancer qu'une seule instance du worker.
+
+- Le collecteur saute les bases qui contiennent des données de démonstration afin de ne jamais mélanger chiffres fictifs et chiffres réels.
+- Une collecte réussie ne signifie pas qu'une source est autorisée à alimenter les scores : les sources non approuvées restent masquées jusqu'à la vérification de leurs conditions et droits de redistribution.
+- Consulter `/data-health` pour vérifier la date des dernières collectes, les échecs, les sources approuvées et le nombre de devises disposant d'un score exploitable.
+- Le statut « sain » exige désormais des collectes approuvées récentes et un score valide pour les huit devises. Une couverture partielle est signalée comme nécessitant une attention, pas comme une mise à jour complète.
+- **Limite de couverture à connaître :** les connecteurs présents couvrent actuellement les indicateurs BLS américains, les taux FX de référence BCE, les rendements BoC/Trésor US/Ministère des Finances japonais et le COT CFTC. Le projet ne possède pas encore de collecteurs macro officiels complets pour EUR, GBP, CHF, CAD, AUD et NZD, ni une collecte homogène des taux directeurs et anticipations pour les huit banques centrales. Le tableau ne doit donc pas être présenté comme un classement macro complet tant que ces connecteurs n'ont pas été ajoutés et validés.
+
+## Coller des indicateurs (usage privé)
+
+Settings > « Paste indicators » (compte admin) : copier le tableau d'une page pays, coller, « Check », puis « Confirm and save ».
+
+- Base **sans démo** uniquement.
+- Approuver une fois la source : `docker compose exec api python -m app.cli approve-source te_private`.
+- La licence de Trading Economics est personnelle : ne pas publier ces données sans accord écrit.
+- La note macro d'une devise exige 12 valeurs mensuelles (8 trimestrielles) ; un collage n'en apporte que 2.
+
+## COT (CFTC) et horizon
+
+- Collecte : `docker compose up -d --build` (collecte automatique toutes les heures), ou une fois : `docker compose exec api python -m app.cli collect` puis `... recalculate`.
+- Impossible sur une base de démo. Ne supprime pas le volume PostgreSQL sans avoir vérifié et sauvegardé les données à conserver.
+- Affichage : page Market Sentiment. Données hebdomadaires, rapport Legacy futures + options, non commerciaux.
+- « Available since » marqué *estimated* = date du rapport + 6 jours ; les retards plus longs ne sont pas reconstitués.
+- Horizon des setups : 2 à 5 jours (5 jours calendaires maximum).

@@ -1,0 +1,316 @@
+{
+ "as_of": "2026-12-26",
+ "pricing_source": "https://investinglive.com/central-banks/how-have-interest-rate-expectations-changed-after-this-week-s-events-12/",
+ "mood": {
+  "regime": "Risk-On",
+  "evidence": [
+   "VIX 14.82 on 24 December, down from 25.40 on 15 December.",
+   "S&P 500 up 3.3% on the week.",
+   "Caution: holiday liquidity is thin, and credit did not fully confirm the rally."
+  ],
+  "havens": [
+   "JPY",
+   "CHF",
+   "USD"
+  ],
+  "sources": [
+   "https://macropedic.substack.com/p/macro-themes-thursday-december-24",
+   "https://pro.thestreet.com/stock-market-today/2026-12-24"
+  ]
+ },
+ "banks": [
+  {
+   "currency": "USD",
+   "bank": "Fed",
+   "rate": "4.00–4.25%",
+   "inflation": {
+    "period": "Nov 2026",
+    "headline": 3.7,
+    "headline_previous": null,
+    "core": null,
+    "core_previous": null,
+    "core_label": "Core CPI",
+    "monthly": -0.1,
+    "monthly_label": "m/m",
+    "signal_override": "cooling"
+   },
+   "labour": {
+    "period": "Nov 2026",
+    "jobs_added": -6000,
+    "unemployment": 4.0,
+    "unemployment_previous": 4.1,
+    "note": "Core CPI not verified."
+   },
+   "guidance": "Hiked; median projection shows about two more hikes in 2027.",
+   "quote": "Today's policy action will help support a timely return of inflation",
+   "guidance_score": 2,
+   "pricing_bps_2027": 55,
+   "pricing_next": "85% hike",
+   "trend": 1,
+   "trend_reason": "Projected 2027 path raised.",
+   "event": {
+    "name": "US jobs report",
+    "date": "2027-01-08"
+   },
+   "sources": [
+    "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+   ]
+  },
+  {
+   "currency": "EUR",
+   "bank": "ECB",
+   "rate": "2.75%",
+   "inflation": {
+    "period": "Nov 2026",
+    "headline": 3.7,
+    "headline_previous": 4.0,
+    "core": 2.4,
+    "core_previous": 2.6,
+    "core_label": "Core CPI",
+    "monthly": -0.6,
+    "monthly_label": "m/m",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Oct 2026",
+    "jobs_added": null,
+    "unemployment": 6.6,
+    "unemployment_previous": 6.5,
+    "note": "No monthly jobs figure."
+   },
+   "guidance": "Hiked, but no commitment to a rate path.",
+   "quote": "We are not pre-committing to a particular rate path.",
+   "guidance_score": 1,
+   "pricing_bps_2027": 26,
+   "pricing_next": "79% hold",
+   "trend": 0,
+   "trend_reason": "Same data-dependent message.",
+   "event": {
+    "name": "ECB rate decision",
+    "date": "2027-02-04"
+   },
+   "sources": [
+    "https://www.banque-france.fr/en/press-release/monetary-policy-statement-13"
+   ]
+  },
+  {
+   "currency": "GBP",
+   "bank": "BoE",
+   "rate": "4.00%",
+   "inflation": {
+    "period": "Nov 2026",
+    "headline": 3.6,
+    "headline_previous": 3.6,
+    "core": 2.8,
+    "core_previous": 2.8,
+    "core_label": "Core CPI",
+    "monthly": -0.3,
+    "monthly_label": "m/m",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Latest release, Dec 2026",
+    "jobs_added": null,
+    "unemployment": 4.7,
+    "unemployment_previous": 4.6,
+    "note": "Jobs figure not verified."
+   },
+   "guidance": "Held 5-4; a hike as soon as February is possible.",
+   "quote": "a further increase as soon as February is possible",
+   "guidance_score": 1,
+   "pricing_bps_2027": 54,
+   "pricing_next": "59% hike",
+   "trend": -1,
+   "trend_reason": "Held after November's hike.",
+   "event": {
+    "name": "BoE rate decision",
+    "date": "2027-02-04"
+   },
+   "sources": [
+    "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"
+   ]
+  },
+  {
+   "currency": "JPY",
+   "bank": "BoJ",
+   "rate": "1.50%",
+   "inflation": {
+    "period": "Nov 2026",
+    "headline": 2.5,
+    "headline_previous": 2.3,
+    "core": 2.6,
+    "core_previous": 2.2,
+    "core_label": "CPI ex fresh food",
+    "monthly": 0.4,
+    "monthly_label": "m/m",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Nov 2026",
+    "jobs_added": null,
+    "unemployment": 2.5,
+    "unemployment_previous": 2.4,
+    "note": "Monthly jobs change not verified."
+   },
+   "guidance": "Hiked and will keep raising; no timing given.",
+   "quote": "the Bank will continue to raise the policy interest rate",
+   "guidance_score": 2,
+   "pricing_bps_2027": 41,
+   "pricing_next": "89% hold",
+   "trend": 0,
+   "trend_reason": "Same direction, no date.",
+   "event": {
+    "name": "BoJ rate decision and outlook",
+    "date": "2027-01-22"
+   },
+   "sources": [
+    "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf"
+   ]
+  },
+  {
+   "currency": "CHF",
+   "bank": "SNB",
+   "rate": "0.00%",
+   "inflation": {
+    "period": "Nov 2026",
+    "headline": 1.4,
+    "headline_previous": 1.5,
+    "core": 0.6,
+    "core_previous": 0.5,
+    "core_label": "Core CPI",
+    "monthly": -0.3,
+    "monthly_label": "m/m",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Nov 2026",
+    "jobs_added": null,
+    "unemployment": 3.1,
+    "unemployment_previous": 3.0,
+    "note": "Seasonally adjusted rate unchanged."
+   },
+   "guidance": "On hold, watching for second-round effects.",
+   "quote": "will not hesitate to adjust our monetary policy if necessary",
+   "guidance_score": 0,
+   "pricing_bps_2027": 42,
+   "pricing_next": "55% hold",
+   "trend": 1,
+   "trend_reason": "Notes first signs of broader inflation.",
+   "event": null,
+   "sources": [
+    "https://www.snb.ch/en/publications/communication/speeches-restricted/ref_20261210_mslanmargpe",
+    "https://www.actionforex.com/live-comments/662744-swiss-cpi-eases-to-1-4-as-fuel-prices-retreat-but-core-inflation-edges-higher/"
+   ]
+  },
+  {
+   "currency": "CAD",
+   "bank": "BoC",
+   "rate": "2.75%",
+   "inflation": {
+    "period": "Nov 2026",
+    "headline": 2.4,
+    "headline_previous": 3.1,
+    "core": 2.0,
+    "core_previous": 2.2,
+    "core_label": "CPI ex gasoline",
+    "monthly": -0.6,
+    "monthly_label": "m/m",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Nov 2026",
+    "jobs_added": 24000,
+    "unemployment": 6.4,
+    "unemployment_previous": 6.7,
+    "note": null
+   },
+   "guidance": "Hiked; next moves depend on incoming data.",
+   "quote": "will be guided by the implications of incoming economic data",
+   "guidance_score": 0.5,
+   "pricing_bps_2027": 39,
+   "pricing_next": "76% hold",
+   "trend": 0,
+   "trend_reason": "No clear change of tone.",
+   "event": {
+    "name": "Canada CPI",
+    "date": "2027-01-18"
+   },
+   "sources": [
+    "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/",
+    "https://www150.statcan.gc.ca/n1/daily-quotidien/261214/dq261214a-eng.pdf"
+   ]
+  },
+  {
+   "currency": "AUD",
+   "bank": "RBA",
+   "rate": "4.85%",
+   "inflation": {
+    "period": "Oct 2026",
+    "headline": 4.9,
+    "headline_previous": 4.3,
+    "core": 3.8,
+    "core_previous": 3.6,
+    "core_label": "Trimmed mean",
+    "monthly": 0.5,
+    "monthly_label": "trimmed mean m/m",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Nov 2026",
+    "jobs_added": 17900,
+    "unemployment": 4.8,
+    "unemployment_previous": 4.9,
+    "note": "Full-time employment fell."
+   },
+   "guidance": "Held; policy could need to be tighter or looser.",
+   "quote": "plausible scenarios in which monetary policy would need to be tighter",
+   "guidance_score": 0,
+   "pricing_bps_2027": -53,
+   "pricing_next": "95% hold",
+   "trend": -1,
+   "trend_reason": "Markets moved to price cuts in 2027.",
+   "event": {
+    "name": "Australia monthly CPI",
+    "date": "2027-01-06"
+   },
+   "sources": [
+    "https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/2026-12-08.html"
+   ]
+  },
+  {
+   "currency": "NZD",
+   "bank": "RBNZ",
+   "rate": "3.00%",
+   "inflation": {
+    "period": "Q3 2026",
+    "headline": 3.7,
+    "headline_previous": 4.1,
+    "core": 2.9,
+    "core_previous": null,
+    "core_label": "CPI ex food and energy",
+    "monthly": 0.7,
+    "monthly_label": "q/q",
+    "signal_override": null
+   },
+   "labour": {
+    "period": "Q3 2026",
+    "jobs_added": -5000,
+    "unemployment": 5.7,
+    "unemployment_previous": 5.6,
+    "note": null
+   },
+   "guidance": "Hiked; further increases likely.",
+   "quote": "Further increases in the OCR are likely to be required.",
+   "guidance_score": 2,
+   "pricing_bps_2027": 58,
+   "pricing_next": "76% hold",
+   "trend": 1,
+   "trend_reason": "Signals more tightening.",
+   "event": null,
+   "sources": [
+    "https://www.rbnz.govt.nz/monetary-policy/monetary-policy-statement/monetary-policy-statements/2026/dec-12-09/monetary-policy-statement-december-2026/web-version",
+    "https://www.stats.govt.nz/information-releases/consumers-price-index-september-2026-quarter/"
+   ]
+  }
+ ]
+}
