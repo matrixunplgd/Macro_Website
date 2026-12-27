@@ -78,3 +78,15 @@ A collector is eligible for production use only when all of the following are tr
 **Not production-ready for a balanced eight-currency macro ranking.** The existing app can collect several useful market series and preserve incomplete coverage safely, but the official macro, central-bank and market-expectations inputs are not yet comparable across all eight currencies.
 
 The next code change should implement and test one complete official source adapter end-to-end, including exact publication metadata and source approval controls, before scaling the pattern to other jurisdictions.
+
+
+## Implementation status — Eurostat first adapter
+
+- Added `backend/app/collectors/eurostat.py` with explicit Eurostat dataset identifiers and filters for euro-area HICP annual inflation (`prc_hicp_minr`), monthly unemployment (`une_rt_m`) and quarterly GDP growth (`namq_10_gdp`).
+- Added a JSON-stat parser that preserves observation flags and monthly/quarterly reference periods.
+- Registered Eurostat as a source with redistribution disabled by default.
+- Added offline parser and safeguard tests.
+
+**Deliberate ingestion gate:** Eurostat documents that its API serves the latest dataset version and does not provide historical dataset versioning. Its dataset-level `updated` timestamp is not a reliable release timestamp for each historical observation. Therefore this adapter is snapshot-only and is not registered in `COLLECTORS`; it cannot populate scoring observations or influence currency scores. Do not approve the source or wire it into scoring until an exact, auditable observation publication-date mapping (or a versioned point-in-time feed) is available.
+
+This is required for the 2–5 day FX horizon: historical backtests must not see revised data before it was actually published.
