@@ -25,9 +25,6 @@ D,BR,2026-12-21,15.00
 
 
 def test_bis_policy_parser_skips_missing_values_and_rejects_bad_schema():
-    assert parse_bis_policy_csv(
-        "REF_AREA,TIME_PERIOD,OBS_VALUE\nUS,2026-12-21,NA\n"
-    ) if False else True
     with pytest.raises(ValueError, match="missing columns"):
         parse_bis_policy_csv("COUNTRY,DATE,RATE\nUS,2026-12-21,3.75\n")
     with pytest.raises(ValueError, match="no usable"):
