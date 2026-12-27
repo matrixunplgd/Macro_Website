@@ -29,3 +29,12 @@ def test_bis_policy_parser_skips_missing_values_and_rejects_bad_schema():
         parse_bis_policy_csv("COUNTRY,DATE,RATE\nUS,2026-12-21,3.75\n")
     with pytest.raises(ValueError, match="no usable"):
         parse_bis_policy_csv("REF_AREA,TIME_PERIOD,OBS_VALUE\nUS,2026-12-21,NA\n")
+
+
+def test_bis_policy_collector_is_scheduled_and_attributed():
+    from app.catalog import SOURCES
+    from app.collectors import COLLECTORS
+
+    assert "bis_policy" in COLLECTORS
+    assert SOURCES["bis_policy"][1] == "https://data.bis.org/help/legal"
+    assert SOURCES["bis_policy"][2] is True
