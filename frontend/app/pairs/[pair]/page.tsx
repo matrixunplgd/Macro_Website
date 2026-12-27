@@ -1,7 +1,7 @@
 "use client";
 import { use, useState } from "react";
-import { Badge, Card, Notice, Page, SignInPrompt, Table } from "@/components/ui";
-import { api, fmt, pairName, signed, stamp, useApi } from "@/lib/api";
+import { Badge, Card, Notice, Page, Table } from "@/components/ui";
+import { fmt, pairName, signed, stamp, useApi } from "@/lib/api";
 
 const List = ({ items, empty }: { items?: string[]; empty: string }) =>
   items?.length ? <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul> : <p className="muted">{empty}</p>;
@@ -9,9 +9,6 @@ const List = ({ items, empty }: { items?: string[]; empty: string }) =>
 export default function PairPage({ params }: { params: Promise<{ pair: string }> }) {
   const { pair } = use(params);
   const { data, error } = useApi(`/pairs/${pair}`);
-  const [message, setMessage] = useState("");
-  const [summary, setSummary] = useState<{ text: string; generated_by: string } | null>(null);
-  const act = (p: Promise<unknown>, ok: string) => p.then(() => setMessage(ok)).catch((e) => setMessage(e.message));
 
   return (
     <Page title={pairName(pair)} subtitle="Fundamental comparison. Horizon 2–5 days." data={data} error={error}>
@@ -27,15 +24,8 @@ export default function PairPage({ params }: { params: Promise<{ pair: string }>
               </>
             )}
           </div>
-          {data.limited ? <SignInPrompt what="factors, scenarios and invalidation conditions" /> : (
+          {false ? null : (
             <>
-              <div className="filters">
-                <button onClick={() => act(api(`/me/watchlist/${pair}`, "PUT"), "Added to your watchlist")}>Add to watchlist</button>
-                <button onClick={() => act(api(`/me/saved/${pair}`, "POST"), "Analysis saved")}>Save analysis</button>
-                <button onClick={() => api(`/pairs/${pair}/summary`).then(setSummary).catch((e) => setMessage(e.message))}>Explain in plain words</button>
-              </div>
-              {message && <Notice tone="good">{message}</Notice>}
-              {summary && <Card title={summary.generated_by === "rules" ? "Summary" : `AI summary (${summary.generated_by})`}><p>{summary.text}</p></Card>}
               {data.setup && <Notice tone="good">Active setup: {data.setup.direction}, expires {stamp(data.setup.expires_at)}.</Notice>}
               <div className="grid">
                 <Card title="Currency comparison">
