@@ -50,6 +50,20 @@ def test_status_exposes_data_freshness_and_currency_coverage():
                    for source in payload["sources"])
 
 
+def test_coverage_endpoint_explains_missing_inputs_without_fabricating_scores():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/coverage")
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["currency_count"] == 8
+        assert payload["scoreable_currencies"] == 0
+        assert payload["weights_unchanged"] == {"macro": 0.4, "monetary": 0.4, "sentiment": 0.2}
+        eur = next(row for row in payload["currencies"] if row["currency"] == "EUR")
+        assert eur["score"] is None
+        assert len(eur["macro_indicators"]) == 4
+        assert all(row["history_count"] == 0 and not row["eligible"] for row in eur["macro_indicators"])
+
+
 # --- engine -------------------------------------------------------------------
 def test_missing_data_is_never_neutral():
     assert scoring.combine({"macro": (80, 1), "monetary": (None, 0), "sentiment": (None, 0)}) == (None, 0.4)
