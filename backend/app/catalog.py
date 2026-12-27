@@ -40,6 +40,7 @@ SOURCES = {
     "ustreasury": ("US Department of the Treasury", "https://home.treasury.gov/", False),
     "bls": ("US Bureau of Labor Statistics", "https://www.bls.gov/developers/termsOfService.htm", False),
     "mof_japan": ("Ministry of Finance Japan", "https://www.mof.go.jp/english/", False),
+    "eurostat": ("Eurostat statistical database (snapshot only; not point-in-time)", "https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-introduction", False),
 }
 
 # How a figure reached the site. "Automatic" means fetched by a connector, not audited.
