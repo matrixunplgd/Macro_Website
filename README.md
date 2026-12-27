@@ -112,6 +112,8 @@ Le service `worker` démarre désormais avec `docker compose up -d --build` et l
 ## Coller des indicateurs (usage privé)
 
 Settings > « Paste indicators » (compte admin) : copier le tableau d'une page pays (texte, tabulations ou tableau Markdown), coller, « Check », puis « Confirm and save ». Pour Trading Economics, la date de capture est enregistrée comme date de disponibilité : la date exacte de publication n'est pas fournie par ce tableau et n'est jamais inventée.
+ 
+Le périmètre de collage Trading Economics est limité aux huit devises FX du site : USD (United States), EUR (Euro Area), GBP (United Kingdom), JPY (Japan), CHF (Switzerland), CAD (Canada), AUD (Australia) et NZD (New Zealand). Pour EUR, utiliser uniquement la page Euro Area, pas les pages Allemagne, France, Italie ou Espagne. Les autres pays ne sont pas importés dans cet univers FX.
 
 - Base **sans démo** uniquement.
 - Approuver une fois la source : `docker compose exec api python -m app.cli approve-source te_private`.
