@@ -10,16 +10,16 @@ This audit is based on the current `main` branch. The scoring formulas and weigh
 
 The scoring engine requires at least 70% weighted coverage before it publishes a total score (`backend/app/engine/scoring.py`). Missing components are not silently replaced with neutral values; this is the correct fail-closed behavior and should be preserved.
 
-The current collector registry contains five connectors: CFTC, ECB, Bank of Canada, US Treasury and Japan MOF. BLS parsing is retained, but BLS ingestion is disabled because its series response does not carry exact observation-level release dates. Their actual coverage is much narrower than the eight-currency scoring universe:
+The current collector registry includes BIS policy rates, CFTC, ECB, Bank of Canada, US Treasury and Japan MOF. BLS parsing is retained, but BLS ingestion is disabled because its series response does not carry exact observation-level release dates. Their actual coverage is much narrower than the eight-currency scoring universe:
 
 - ECB supplies reference FX rates, not euro-area inflation, employment, GDP or policy-rate expectations.
 - BLS supplies selected US CPI, unemployment and payroll series only.
-- Bank of Canada supplies selected benchmark yields and the official target for the overnight rate (Valet series V39079); US Treasury and Japan MOF supply selected bond yields. This is still not a complete cross-country policy-rate/expectations dataset.
+- BIS WS_CBPOL supplies daily official policy-rate history for USD, EUR-area, JPY, GBP, CHF, CAD, AUD and NZD. BIS terms permit unrestricted use of the statistics subject to attribution and no misleading endorsement; the Data Health page lists the source and terms. These are effective/reference policy rates, not market-implied OIS expectations. Bank of Canada supplies selected benchmark yields and its own official overnight target; US Treasury and Japan MOF supply selected bond yields.
 - CFTC supplies futures positioning; the USD series is explicitly treated as a dollar-index proxy and is not scored as direct USD positioning.
 - No collector currently supplies the global equity, VIX and gold inputs required for the risk-regime calculation.
 - No comprehensive official macro series coverage exists for GBP, CHF, CAD, AUD and NZD.
 
-In `catalog.py`, only CFTC, ECB and synthetic demo data are approved by default. BLS, BoC, US Treasury and Japan MOF are intentionally unapproved pending terms review. Unapproved sources are excluded from scoring by `services/data.py`.
+In `catalog.py`, BIS, CFTC, ECB and synthetic demo data are approved by default. BIS is approved subject to mandatory attribution and the no-extra-charge / no-endorsement conditions in its permitted-use terms. BLS, BoC, US Treasury and Japan MOF remain unapproved pending terms review. Unapproved sources are excluded from scoring by `services/data.py`.
 
 **Consequence:** with the current live collector set and source approvals, the weighted coverage gate will generally prevent production currency totals from being published. This is preferable to presenting fabricated or misleading scores.
 
@@ -43,7 +43,7 @@ The API returns detailed component scores, coverage, history and explanations on
 
 1. Review and record reuse/redistribution terms for every official source before enabling its data in the public application.
 2. Add free official macro collectors for the missing currency areas, with explicit indicator definitions, units, frequencies, release dates, revisions and source URLs.
-3. Add official policy-rate histories and a clearly documented, reproducible free proxy for market-implied policy expectations. Do not label analyst estimates as market pricing.
+3. BIS official policy-rate history is now collected for all eight currencies. Add a clearly documented, reproducible free proxy for market-implied policy expectations separately; do not label official spot policy rates or analyst estimates as market pricing.
 4. Add validated global risk inputs (equity, volatility and gold) with timestamps and source attribution.
 5. Replace estimated publication dates with actual release timestamps; add point-in-time tests for revisions and no-look-ahead behavior.
 6. Add collector contract tests and integration tests that verify expected currency/indicator coverage, stale-data handling, source approval and failure isolation.
@@ -53,6 +53,13 @@ The API returns detailed component scores, coverage, history and explanations on
 
 - Repaired the malformed `.gitignore` so secrets, local databases, caches and build artifacts are ignored.
 - No scoring formulas, weights, thresholds, database schema, existing production data or Docker volumes were changed.
-- Added an official Bank of Canada target-overnight-rate parser (Valet V39079) with offline tests; the BoC source remains unapproved and therefore hidden from scoring/display until terms review.
+- Added BIS WS_CBPOL daily policy-rate collection for all eight currencies with parser tests and attribution/terms registration. These observations feed only the existing official policy-rate input; they do not represent OIS or expected rates.\n- Added an official Bank of Canada target-overnight-rate parser (Valet V39079) with offline tests; the BoC source remains unapproved and therefore hidden from scoring/display until terms review.
 - Added a coverage diagnostic endpoint and dashboard to show missing/stale inputs without changing weights.
 - Latest prior CI run passed backend tests and frontend build; new BoC collector changes are awaiting the current CI run.
+
+
+## BIS policy-rate connector — 27 December 2026
+
+The collector queries the BIS SDMX API dataflow WS_CBPOL for the daily series of US, euro area, Japan, UK, Switzerland, Canada, Australia and New Zealand. The observation day is the effective/reference date supplied by BIS; it is not represented as an announcement timestamp. The eight mappings are tested offline. BIS terms require attribution, prohibit implying BIS endorsement, and prohibit adding a charge to users because of the statistics; the product README and source-health view identify BIS and link its terms. The API is used as documented and can be suspended or changed by BIS.
+
+This closes the *official policy-rate history* gap for the eight-currency universe, subject to live API verification. It does not close macro CPI/jobs/GDP history, 2Y yields across all currencies, global risk inputs or market-implied OIS pricing. Do not treat this connector as an OIS forecast.
