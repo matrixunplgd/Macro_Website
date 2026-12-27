@@ -64,7 +64,7 @@ D,NZ,2026-12-21,2.50
 
     def fake_get(url, **kwargs):
         assert "stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL" in url
-        assert kwargs["params"]["startPeriod"] == "1980-01-01"
+        assert kwargs["params"]["lastNObservations"] == 500
         return Response()
 
     monkeypatch.setattr(collectors, "get", fake_get)
