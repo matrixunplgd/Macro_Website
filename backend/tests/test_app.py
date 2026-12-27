@@ -421,7 +421,7 @@ def test_trading_economics_paste_supports_all_eight_fx_currencies(
         f"[Unemployment Rate](https://tradingeconomics.com/{slug}/unemployment-rate)\t"
         "4.2\t4.3\t15\t2\tpercent\tNov/26\n"
         f"[{employment_label}](https://tradingeconomics.com/{slug}/employment-change)\t"
-        "25\t20\t500\t-100\t{unit}\tNov/26\n"
+        f"25\t20\t500\t-100\t{unit}\tNov/26\n"
         f"[GDP Growth Rate](https://tradingeconomics.com/{slug}/gdp-growth)\t"
         "0.4\t0.3\t10\t-10\tpercent\tSep/26"
     )
@@ -429,7 +429,7 @@ def test_trading_economics_paste_supports_all_eight_fx_currencies(
     assert {"cpi_yoy", "unemployment", "jobs_change", "gdp_qoq"} <= rows.keys()
     assert rows["jobs_change"]["value"] == 25
     assert rows["cpi_yoy"]["previous_period"] == (
-        date(2026, 11 - step + 1, 1) if step == 1 else date(2026, 8, 1)
+        date(2026, 11 - step, 1) if step == 1 else date(2026, 8, 1)
     )
     assert rows["gdp_qoq"]["previous_period"] == date(2026, 6, 1)
 
