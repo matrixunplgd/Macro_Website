@@ -26,17 +26,14 @@ A pure Polymarket response parser and a research page are present, but automated
 
 ## Polymarket implementation
 
-- Reads active events from the public Gamma API (/events) with no trading credentials.
-- Identifies events only when exactly one of the eight central banks is recognized.
-- Parses JSON-encoded outcomes and outcomePrices arrays by matching indices.
-- Stores hike / cut / hold probabilities and liquidity as separate Series kinds, not as expected_rate or policy_rate.
-- Keeps only the nearest upcoming decision event per currency for the daily snapshot.
-- Missing or ambiguous markets remain null; they are never converted to 0%.
-- The feed is registered with redistribution disabled. An administrator must review the provider's current terms before making this data visible to users.
+- A pure parser and offline tests handle JSON-encoded outcomes and outcomePrices arrays, matching labels to prices by index.
+- The parser can classify hike / cut / hold outcomes, but no live fetch is scheduled and no Polymarket data is persisted.
+- Automated ingestion is explicitly fail-closed until written data-use permission is obtained. The current Terms prohibit automated extraction and impose restrictions on data use/distribution by capital-markets clients and market-data distributors without an agreement.
+- The research page links to Polymarket but shows no feed values until lawful access and publication rights are confirmed.
 - Prediction-market odds can be thin, event-specific, binary, or mutually exclusive; liquidity, event wording, resolution rules and the market's end date must be checked. These odds are not an OIS curve and must not be interpreted as a bank forecast.
-- Endpoint after source approval: GET /api/v1/rate-pricing.
+- Endpoint: GET /api/v1/rate-pricing. It currently returns null coverage until a permitted feed is configured.
 
-The current implementation is a daily snapshot, not a historical price-series reconstruction. It is not used in macro, monetary, sentiment or pair scores.
+No Polymarket data enters macro, monetary, sentiment or pair scores.
 
 ## RateProbability integration decision
 
@@ -60,15 +57,14 @@ Research links:
 
 - Compare the **official current rate** with **OIS-implied next-meeting and 3–12 month paths**.
 - Treat the OIS path as market pricing, not the expected truth.
-- Use Polymarket only as a supplementary crowd-conviction / event-sentiment check. A disagreement with OIS is a reason to inspect liquidity, market wording and the underlying catalyst, not to average the two probabilities.
+- If written access and publication permission are obtained, use Polymarket only as a supplementary crowd-conviction / event-sentiment check. Until then, use the link for manual navigation only; do not automate extraction.
 - Use Trading Economics website pages only as a research cross-check unless a paid, licensed API is deliberately adopted.
 - Require actual vs consensus and publication timestamps for macro releases. Never infer a release time from the reference month.
 - Preserve missing coverage. Do not assign neutral scores to unavailable inputs.
 
 ## Current limitations
 
-- Polymarket event coverage is not guaranteed for every central bank or meeting. It will frequently be null for CHF, NZD, or less liquid decisions.
-- The connector stores only the nearest active event's daily probabilities and aggregate liquidity; it does not yet persist event IDs, market slugs, resolution-source text, bid/ask spreads, or intraday history.
-- RateProbability has no automated adapter in this release.
+- Polymarket parser is tested, but automated API access and publication are disabled pending written permission under the current Terms.
+- RateProbability has no documented automated API adapter in this release.
 - Trading Economics has no automated adapter because the API is paid.
 - This provider work does not complete the official macro data coverage for all eight currencies.
