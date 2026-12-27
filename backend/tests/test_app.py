@@ -281,7 +281,18 @@ def test_paste_import_markdown_table_and_snapshot_availability():
 | **GDP Annual Growth Rate** | 1.3 | 1.2 | 15.2 | -13.8 | percent | Sep/26 |
 | **Unemployment Rate** | 6.6 | 6.5 | 12.3 | 6.2 | percent | Oct/26 |
 | **Inflation Rate** | 3.7 | 4 | 10.6 | -0.6 | percent | Nov/26 |
-| **Interest Rate** | 2.9 | 2.65 | 4.75 | 0 | percent | Dec/26 |"""
+| **Interest Rate** | 2.9 | 2.65 | 4.75 | 0 | percent | Dec/26 |
+| **Inflation Rate MoM** | -0.6 | 0.5 | 2.4 | -1.5 | percent | Nov/26 |
+| **Business Confidence** | -0.01 | 0.08 | 1.92 | -3.34 | points | Nov/26 |
+| **Manufacturing PMI** | 52.1 | 53 | 63.4 | 33.4 | points | Dec/26 |
+| **Services PMI** | 50.9 | 51.4 | 59.8 | 12 | points | Dec/26 |
+| **Consumer Confidence** | -16.1 | -16.9 | -0.4 | -27.5 | points | Dec/26 |
+| **Retail Sales MoM** | 0.4 | -0.7 | 19.1 | -11.6 | percent | Oct/26 |
+| **Balance of Trade** | -18280 | -10944 | 32599 | -55932 | EUR Million | Oct/26 |
+| **Current Account** | 8.46 | 27.48 | 55.88 | -31.08 | EUR Billion | Oct/26 |
+| **Current Account to GDP** | 1.6 | 2.7 | 3.3 | -1.8 | percent of GDP | Dec/25 |
+| **Government Debt to GDP** | 87.7 | 86.6 | 96.3 | 65.9 | percent of GDP | Dec/25 |
+| **Government Budget** | -3 | -3 | -0.5 | -7.3 | percent of GDP | Dec/25 |"""
     rows = parse("EUR", text)
     mapped = {r["code"]: r["value"] for r in rows}
     assert mapped == {"gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6,
@@ -290,10 +301,17 @@ def test_paste_import_markdown_table_and_snapshot_availability():
     with SessionLocal() as db:
         save(db, "EUR", rows, captured)
         observations = list(db.scalars(select(Observation).where(Observation.source == "te_private")))
-        assert len(observations) == 8  # four indicators x current and previous reference periods
+        assert len(observations) == 30  # fifteen indicators x current and previous reference periods
         assert all(o.published == captured for o in observations)
         policy = db.scalar(select(Series).where(Series.source == "te_private", Series.kind == "policy_rate"))
         assert policy.day == captured and policy.value == 2.9
+
+
+def test_display_only_macro_context_never_enters_the_macro_score():
+    day = date(2026, 12, 27)
+    points = [(date(2026, month, 1), float(month)) for month in range(1, 13)]
+    score, coverage, factors = scoring.macro_component("EUR", {"manufacturing_pmi": points}, day)
+    assert score is None and coverage == 0 and factors == []
 
 def test_csv_refused_on_demo_database():
     header = "kind,key,day,value\n"
