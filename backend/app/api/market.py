@@ -162,7 +162,7 @@ def coverage(db: Session = Depends(get_db)):
 
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
-    now, full = utcnow(), user is not None
+    now, full = utcnow(), True
     scores = latest_scores(db)
     names = source_names(db)
     setups = list(db.scalars(select(Setup).where(Setup.status == "Active").order_by(Setup.adjusted.desc())))
@@ -212,11 +212,11 @@ def bias_changes(db: Session) -> list[dict]:
 @router.get("/currencies")
 def currencies(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
     history = []
-    if user:
+    if True:
         since = utcnow().date() - timedelta(days=365)
         history = [{"currency": r.currency, "day": r.day, "total": r.total} for r in db.scalars(
             select(CurrencyScore).where(CurrencyScore.day >= since, CurrencyScore.total.is_not(None)).order_by(CurrencyScore.day))]
-    return {"limited": user is None, "scores": [score_json(r, user is not None) for r in latest_scores(db)], "history": history}
+    return {"limited": False, "scores": [score_json(r, True) for r in latest_scores(db)], "history": history}
 
 
 @router.get("/indicators")
@@ -349,13 +349,13 @@ def heatmaps(days: int = 7, db: Session = Depends(get_db), user: User | None = D
         last_day, last = points[-1]
         older = [v for d, v in points if d <= last_day - timedelta(days=days)]
         performance[pair] = round((last / older[-1] - 1) * 100, 2) if older else None
-    return {"limited": user is None, "days": days, "currencies": list(CURRENCIES),
+    return {"limited": False, "days": days, "currencies": list(CURRENCIES),
             "fundamental": [pair_json(r, False) for r in latest_pairs(db)], "performance": performance}
 
 
 @router.get("/pairs")
 def pairs(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
-    return [pair_json(r, user is not None) for r in latest_pairs(db)]
+    return [pair_json(r, True) for r in latest_pairs(db)]
 
 
 def pair_detail(db: Session, pair: str) -> dict:
@@ -399,8 +399,6 @@ def pair_analysis(pair: str, db: Session = Depends(get_db), user: User | None = 
     if pair not in PAIRS:
         raise HTTPException(404, "Unknown pair")
     detail = pair_detail(db, pair)
-    if user is None:
-        return {"limited": True, **{k: detail[k] for k in ("pair", "direction", "differential", "day")}}
     return {"limited": False, **detail}
 
 
@@ -418,12 +416,9 @@ def pair_summary(pair: str, db: Session = Depends(get_db), user: User = Depends(
 def setups(status: str = "", db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
     since = utcnow() - timedelta(days=90)
     query = select(Setup).where((Setup.created_at >= since) | (Setup.status == "Active")).order_by(Setup.created_at.desc())
-    if user is None:
-        rows = db.scalars(query.where(Setup.status == "Active").limit(2))
-        return {"limited": True, "setups": [setup_json(s, False) for s in rows]}
-    if status and (user.role == "admin" or status not in ("Pending review", "Rejected")):
+    if status and status not in ("Pending review", "Rejected"):
         query = query.where(Setup.status == status)
-    elif user.role != "admin":
+    else:
         query = query.where(Setup.status.not_in(["Pending review", "Rejected"]))
     rows = list(db.scalars(query))
     history = {}
@@ -440,7 +435,7 @@ def tally(rows: list[Setup]) -> dict:
 
 
 @router.get("/performance")
-def performance(db: Session = Depends(get_db), user: User = Depends(current_user)):
+def performance(db: Session = Depends(get_db)):
     rows = list(db.scalars(select(Setup).where(Setup.status.not_in(["Pending review", "Rejected"])).order_by(Setup.created_at)))
 
     def grouped(keys):
