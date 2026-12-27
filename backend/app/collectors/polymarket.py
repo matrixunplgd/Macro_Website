@@ -80,14 +80,19 @@ def parse_events(events: list[dict], today: date | None = None) -> dict[str, dic
             end_day = None
         if end_day and end_day < today:
             continue
-        buckets = {"hike": 0.0, "cut": 0.0, "hold": 0.0}
-        found = set()
+        best = {}
         liquidity = 0.0
         for market in event.get("markets") or []:
             question = str(market.get("question") or market.get("groupItemTitle") or "")
             outcomes, prices = _array(market.get("outcomes")), _array(market.get("outcomePrices"))
             if not outcomes or len(outcomes) != len(prices):
                 continue
+            try:
+                market_liquidity = float(market.get("liquidityNum") or market.get("liquidity") or 0)
+            except (TypeError, ValueError):
+                market_liquidity = 0.0
+            liquidity += market_liquidity
+            market_probs = {}
             for label, raw_price in zip(outcomes, prices):
                 price = _probability(raw_price)
                 bucket = _bucket(str(label))
@@ -96,17 +101,15 @@ def parse_events(events: list[dict], today: date | None = None) -> dict[str, dic
                     if str(label).lower() == "no" and bucket:
                         continue
                 if bucket and price is not None:
-                    buckets[bucket] += price
-                    found.add(bucket)
-            try:
-                liquidity += float(market.get("liquidityNum") or market.get("liquidity") or 0)
-            except (TypeError, ValueError):
-                pass
-        if not found:
+                    market_probs[bucket] = price
+            # Binary threshold markets are not mutually exclusive. Never sum
+            # their probabilities: retain the most liquid contract per bucket.
+            for bucket, probability in market_probs.items():
+                if bucket not in best or market_liquidity > best[bucket][0]:
+                    best[bucket] = (market_liquidity, probability)
+        if not best:
             continue
-        # For binary yes/no markets, several mutually exclusive threshold markets
-        # can sum above 1; cap only the presentation, retain no synthetic hold.
-        result = {f"{k}_prob": min(1.0, v) if k in found else None for k, v in buckets.items()}
+        result = {f"{k}_prob": best[k][1] if k in best else None for k in ("hike", "cut", "hold")}
         result["meeting"] = end_day
         result["liquidity"] = liquidity
         result["title"] = title
