@@ -1,5 +1,4 @@
 "use client";
-import { useAuth } from "@/components/shell";
 import { Badge, Card, Notice, Page, PairLink } from "@/components/ui";
 import { day, useApi } from "@/lib/api";
 
@@ -26,11 +25,10 @@ const Links = ({ urls }: { urls: string[] }) => (
 );
 
 export default function MacroBrief() {
-  const { user } = useAuth();
   const { data, error } = useApi<Brief>("/brief");
   return (
     <Page title="Macro Brief" subtitle="Eight central banks, market mood and the three widest policy divergences."
-      data={user === null ? undefined : data} error={user === null ? "Log in to read the macro brief." : error}>
+      data={data} error={error}>
       {data && (
         <>
           <Notice tone={data.stale ? "bad" : "warn"}>
