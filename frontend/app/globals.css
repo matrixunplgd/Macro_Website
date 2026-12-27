@@ -199,3 +199,95 @@ th button { font-size: 13px; }
 .nav-tools summary::after { content: "+"; float: right; color: var(--muted); }
 .nav-tools[open] summary::after { content: "−"; }
 .nav-tools a { margin-left: 4px; }
+
+
+.source-permission { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+.source-permission > div { min-width: 0; }
+.source-permission p { margin: 3px 0; }
+.source-permission button { flex-shrink: 0; }
+button.secondary { background: #202b40; border-color: #3b4963; }
+@media (max-width: 560px) { .source-permission { align-items: flex-start; flex-direction: column; } }
+
+
+/* Final visual polish */
+:root {
+  --panel: #111a2b;
+  --panel-raised: #151f33;
+  --line: rgba(148, 163, 184, .16);
+  --muted: #9aa8bf;
+  --accent: #8ba8ff;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(59, 130, 246, .13), transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, rgba(99, 102, 241, .10), transparent 30rem),
+    #080d18;
+}
+.layout { min-height: 100vh; }
+aside { border-right: 1px solid rgba(148,163,184,.12); background: rgba(10,15,27,.92); }
+.brand { padding-bottom: 24px; }
+.logo { box-shadow: 0 6px 20px rgba(99,102,241,.25); }
+nav a { transition: background .18s ease, color .18s ease, transform .18s ease; }
+nav a:hover { transform: translateX(2px); }
+.topbar { border-bottom-color: rgba(148,163,184,.12); }
+main { max-width: 1600px; }
+.page-head { margin-bottom: 26px; }
+.page-head p { max-width: 760px; line-height: 1.65; }
+.card {
+  border: 1px solid rgba(148,163,184,.14);
+  background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 55%), rgba(17,26,43,.94);
+  box-shadow: 0 14px 38px rgba(0,0,0,.18);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.grid > .card:hover, .stats > .card:hover { border-color: rgba(139,168,255,.28); box-shadow: 0 18px 44px rgba(0,0,0,.24); }
+.hero { gap: 16px; }
+.hero .card { min-height: 172px; }
+.leader { overflow: hidden; }
+.leader::after {
+  content: "";
+  position: absolute;
+  width: 190px; height: 190px;
+  right: -72px; top: -92px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.07);
+  box-shadow: 0 0 0 22px rgba(255,255,255,.018), 0 0 0 44px rgba(255,255,255,.012);
+  pointer-events: none;
+}
+.leader strong { font-size: clamp(38px, 4vw, 52px); letter-spacing: -.045em; }
+.leader em { font-size: 34px; }
+.label { letter-spacing: .045em; text-transform: uppercase; font-size: 11px; }
+dl { gap: 11px 18px; padding-top: 10px; }
+dt, dd { padding-bottom: 7px; border-bottom: 1px solid rgba(148,163,184,.09); }
+.ranking li { padding: 11px 0; }
+.ccy { width: 46px; height: 30px; border: 1px solid rgba(139,168,255,.16); }
+.bar { height: 9px; background: rgba(148,163,184,.13); }
+.bar i { transition: width .45s ease; }
+.opps li { padding: 13px 0; }
+.opps li > span:nth-child(2) { font-size: 16px; }
+.ring { width: 50px; height: 50px; }
+.ring b { width: 39px; height: 39px; }
+.scroll { border: 1px solid rgba(148,163,184,.12); border-radius: 12px; }
+table { border-collapse: separate; border-spacing: 0; }
+thead th { position: sticky; top: 0; z-index: 1; background: #151f33; color: #aebbd0; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+th, td { border-bottom-color: rgba(148,163,184,.11); }
+tbody tr { transition: background .15s ease; }
+tbody tr:hover { background: rgba(139,168,255,.055); }
+button, input, select { transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+button:hover { box-shadow: 0 5px 16px rgba(79,82,217,.22); }
+.badge { letter-spacing: .01em; }
+.notice { backdrop-filter: blur(10px); }
+footer { border-top-color: rgba(148,163,184,.12); }
+@media (max-width: 1100px) {
+  main { padding: 26px 24px; }
+  aside { width: 230px; }
+}
+@media (max-width: 760px) {
+  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  .hero { grid-template-columns: 1fr; }
+  .hero .card { min-height: auto; }
+  .hero .card:last-child { grid-column: auto; }
+  .leader em { position: absolute; right: 18px; bottom: 16px; }
+  .ranking li { grid-template-columns: 46px minmax(70px, 1fr) 32px; gap: 9px; }
+  .ranking .badge { display: none; }
+  main { padding: 20px 14px; }
+}

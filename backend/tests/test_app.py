@@ -50,6 +50,20 @@ def test_status_exposes_data_freshness_and_currency_coverage():
                    for source in payload["sources"])
 
 
+def test_coverage_endpoint_explains_missing_inputs_without_fabricating_scores():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/coverage")
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["currency_count"] == 8
+        assert payload["scoreable_currencies"] == 0
+        assert payload["weights_unchanged"] == {"macro": 0.4, "monetary": 0.4, "sentiment": 0.2}
+        eur = next(row for row in payload["currencies"] if row["currency"] == "EUR")
+        assert eur["score"] is None
+        assert len(eur["macro_indicators"]) == 4
+        assert all(row["history_count"] == 0 and not row["eligible"] for row in eur["macro_indicators"])
+
+
 # --- engine -------------------------------------------------------------------
 def test_missing_data_is_never_neutral():
     assert scoring.combine({"macro": (80, 1), "monetary": (None, 0), "sentiment": (None, 0)}) == (None, 0.4)
@@ -234,7 +248,7 @@ def test_paste_import():
     text = '[Currency](https://tradingeconomics.com/united-states/x)\t106\t106\t165\t70.7\t\tDec/26\n[Stock Market](https://tradingeconomics.com/united-states/x)\t7431\t7378\t7845\t4.4\tpoints\tDec/26\n[GDP Growth Rate](https://tradingeconomics.com/united-states/x)\t4.3\t2.2\t34.9\t-28\tpercent\tSep/26\n[GDP Annual Growth Rate](https://tradingeconomics.com/united-states/x)\t2.3\t2.2\t13.4\t-7.4\tpercent\tSep/26\n[Unemployment Rate](https://tradingeconomics.com/united-states/x)\t4\t4.1\t14.8\t2.5\tpercent\tNov/26\n[Non Farm Payrolls](https://tradingeconomics.com/united-states/x)\t-6\t144\t4631\t-20469\tThousand\tNov/26\n[Inflation Rate](https://tradingeconomics.com/united-states/x)\t3.7\t3.7\t23.7\t-15.8\tpercent\tNov/26\n[Inflation Rate MoM](https://tradingeconomics.com/united-states/x)\t-0.1\t0.4\t2\t-1.8\tpercent\tNov/26\n[Interest Rate](https://tradingeconomics.com/united-states/x)\t4.25\t4\t20\t0.25\tpercent\tDec/26'
     for variant in (text, __import__("re").sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text).replace("\t", " ")):
         rows = {r["code"]: r for r in parse("USD", variant)}
-        assert sorted(rows) == ["cpi_yoy", "equity", "gdp_qoq", "gdp_yoy", "jobs_change", "policy_rate", "unemployment"]
+        assert sorted(rows) == ["cpi_mom", "cpi_yoy", "equity", "gdp_qoq", "gdp_yoy", "jobs_change", "policy_rate", "unemployment"]
         assert rows["jobs_change"]["value"] == -6 and rows["policy_rate"]["value"] == 4.25
         assert rows["gdp_yoy"]["previous_period"] == date(2026, 6, 1)
     for bad in (("EUR", text), ("USD", "nothing here")):
@@ -257,6 +271,72 @@ def test_paste_import_euro_area():
     rows = {r["code"]: r["value"] for r in parse("EUR", 'https://tradingeconomics.com/united-states/indicators,\n\tLast\tPrevious\tHighest\tLowest\t\t\n[Currency](https://tradingeconomics.com/euro-area/currency)\t1.07\t1.07\t1.87\t0.64\t\tDec/26\n[GDP Growth Rate](https://tradingeconomics.com/euro-area/gdp-growth)\t0.4\t0.7\t11.5\t-11.2\tpercent\tSep/26\n[GDP Annual Growth Rate](https://tradingeconomics.com/euro-area/gdp-growth-annual)\t1.3\t1.2\t15.2\t-13.8\tpercent\tSep/26\n[Unemployment Rate](https://tradingeconomics.com/euro-area/unemployment-rate)\t6.6\t6.5\t12.3\t6.2\tpercent\tOct/26\n[Inflation Rate](https://tradingeconomics.com/euro-area/inflation-cpi)\t3.7\t4\t10.6\t-0.6\tpercent\tNov/26\n[Interest Rate](https://tradingeconomics.com/euro-area/interest-rate)\t2.9\t2.65\t4.75\t0\tpercent\tDec/26\n[Personal Income Tax Rate](https://tradingeconomics.com/euro-area/personal-income-tax-rate)')}
     assert rows == {"gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6, "cpi_yoy": 3.7, "policy_rate": 2.9}
 
+
+
+def test_paste_import_markdown_table_and_snapshot_availability():
+    from app.collectors.paste_import import parse, save
+    from app.models import Observation, Series
+    text = """| **Currency** | 1.07 | 1.07 | 1.87 | 0.64 | | Dec/26 |
+| **GDP Growth Rate** | 0.4 | 0.7 | 11.5 | -11.2 | percent | Sep/26 |
+| **GDP Annual Growth Rate** | 1.3 | 1.2 | 15.2 | -13.8 | percent | Sep/26 |
+| **Unemployment Rate** | 6.6 | 6.5 | 12.3 | 6.2 | percent | Oct/26 |
+| **Inflation Rate** | 3.7 | 4 | 10.6 | -0.6 | percent | Nov/26 |
+| **Interest Rate** | 2.9 | 2.65 | 4.75 | 0 | percent | Dec/26 |
+| **Inflation Rate MoM** | -0.6 | 0.5 | 2.4 | -1.5 | percent | Nov/26 |
+| **Business Confidence** | -0.01 | 0.08 | 1.92 | -3.34 | points | Nov/26 |
+| **Manufacturing PMI** | 52.1 | 53 | 63.4 | 33.4 | points | Dec/26 |
+| **Services PMI** | 50.9 | 51.4 | 59.8 | 12 | points | Dec/26 |
+| **Consumer Confidence** | -16.1 | -16.9 | -0.4 | -27.5 | points | Dec/26 |
+| **Retail Sales MoM** | 0.4 | -0.7 | 19.1 | -11.6 | percent | Oct/26 |
+| **Balance of Trade** | -18280 | -10944 | 32599 | -55932 | EUR Million | Oct/26 |
+| **Current Account** | 8.46 | 27.48 | 55.88 | -31.08 | EUR Billion | Oct/26 |
+| **Current Account to GDP** | 1.6 | 2.7 | 3.3 | -1.8 | percent of GDP | Dec/25 |
+| **Government Debt to GDP** | 87.7 | 86.6 | 96.3 | 65.9 | percent of GDP | Dec/25 |
+| **Government Budget** | -3 | -3 | -0.5 | -7.3 | percent of GDP | Dec/25 |"""
+    rows = parse("EUR", text)
+    mapped = {r["code"]: r["value"] for r in rows}
+    assert mapped == {
+        "gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6, "cpi_yoy": 3.7,
+        "cpi_mom": -0.6, "business_confidence": -0.01, "manufacturing_pmi": 52.1,
+        "services_pmi": 50.9, "consumer_confidence": -16.1, "retail_sales_mom": 0.4,
+        "trade_balance": -18280, "current_account": 8.46, "current_account_gdp": 1.6,
+        "government_debt_gdp": 87.7, "government_budget": -3.0, "policy_rate": 2.9,
+    }
+    captured = date(2026, 12, 27)
+    with SessionLocal() as db:
+        save(db, "EUR", rows, captured)
+        observations = list(db.scalars(select(Observation).where(Observation.source == "te_private")))
+        assert len(observations) == 30  # fifteen indicators x current and previous reference periods
+        assert all(o.published == captured for o in observations)
+        policy = db.scalar(select(Series).where(Series.source == "te_private", Series.kind == "policy_rate"))
+        assert policy.day == captured and policy.value == 2.9
+
+
+def test_display_only_macro_context_never_enters_the_macro_score():
+    day = date(2026, 12, 27)
+    points = [(date(2026, month, 1), float(month)) for month in range(1, 13)]
+    score, coverage, factors = scoring.macro_component("EUR", {"manufacturing_pmi": points}, day)
+    assert score is None and coverage == 0 and factors == []
+
+
+def test_trading_economics_private_source_is_admin_only():
+    public = TestClient(app)
+    admin = TestClient(app)
+    signup(admin, "te-admin@example.com")
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "te-admin@example.com"))
+        user.role = "admin"
+        save_observation(db, "EUR", "cpi_yoy", date(2026, 11, 1), date(2026, 12, 27), 3.7, "te_private")
+        save_series(db, [("policy_rate", "EUR", date(2026, 12, 27), 2.9)], "te_private")
+        db.commit()
+    public_rows = public.get("/api/v1/indicators?currency=EUR&indicator=cpi_yoy").json()["rows"]
+    admin_rows = admin.get("/api/v1/indicators?currency=EUR&indicator=cpi_yoy").json()["rows"]
+    assert public_rows == []
+    assert len(admin_rows) == 1 and admin_rows[0]["actual"] == 3.7
+    public_eur = next(row for row in public.get("/api/v1/central-banks").json() if row["currency"] == "EUR")
+    admin_eur = next(row for row in admin.get("/api/v1/central-banks").json() if row["currency"] == "EUR")
+    assert public_eur["rate"] is None
+    assert admin_eur["rate"] == 2.9
 
 def test_csv_refused_on_demo_database():
     header = "kind,key,day,value\n"
@@ -318,3 +398,48 @@ def test_usd_dollar_index_cot_is_not_scored_as_direct_usd_positioning():
     eur_score, eur_coverage, _ = sentiment_component("EUR", None, 0, cot, day)
     assert usd_score is None and usd_coverage == 0
     assert eur_score is not None and eur_coverage == 0.5
+
+
+@pytest.mark.parametrize("currency,slug,employment_label,unit,step", [
+    ("USD", "united-states", "Non Farm Payrolls", "Thousand", 1),
+    ("EUR", "euro-area", "Employment Change", "Thousand", 1),
+    ("GBP", "united-kingdom", "Employment Change", "Thousand", 1),
+    ("JPY", "japan", "Employment Change", "Thousand", 1),
+    ("CHF", "switzerland", "Employment Change", "Thousand", 1),
+    ("CAD", "canada", "Employment Change", "Thousand", 1),
+    ("AUD", "australia", "Employment Change", "Thousand", 1),
+    ("NZD", "new-zealand", "Employment Change", "Thousand", 3),
+])
+def test_trading_economics_paste_supports_all_eight_fx_currencies(
+    currency, slug, employment_label, unit, step
+):
+    from app.collectors.paste_import import parse
+
+    pasted = (
+        f"[Inflation Rate](https://tradingeconomics.com/{slug}/inflation-cpi)\t"
+        "3.1\t3.2\t10\t-1\tpercent\tNov/26\n"
+        f"[Unemployment Rate](https://tradingeconomics.com/{slug}/unemployment-rate)\t"
+        "4.2\t4.3\t15\t2\tpercent\tNov/26\n"
+        f"[{employment_label}](https://tradingeconomics.com/{slug}/employment-change)\t"
+        f"25\t20\t500\t-100\t{unit}\tNov/26\n"
+        f"[GDP Growth Rate](https://tradingeconomics.com/{slug}/gdp-growth)\t"
+        "0.4\t0.3\t10\t-10\tpercent\tSep/26"
+    )
+    rows = {row["code"]: row for row in parse(currency, pasted)}
+    assert {"cpi_yoy", "unemployment", "jobs_change", "gdp_qoq"} <= rows.keys()
+    assert rows["jobs_change"]["value"] == 25
+    assert rows["cpi_yoy"]["previous_period"] == (
+        date(2026, 11 - step, 1) if step == 1 else date(2026, 8, 1)
+    )
+    assert rows["gdp_qoq"]["previous_period"] == date(2026, 6, 1)
+
+
+def test_trading_economics_paste_rejects_a_different_fx_country_page():
+    from app.collectors.paste_import import parse
+
+    wrong_page = (
+        "[Inflation Rate](https://tradingeconomics.com/new-zealand/inflation-cpi)\t"
+        "3.1\t3.2\t10\t-1\tpercent\tNov/26"
+    )
+    with pytest.raises(ValueError, match="not united-states"):
+        parse("USD", wrong_page)

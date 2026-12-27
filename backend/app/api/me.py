@@ -255,3 +255,23 @@ def paste(body: Paste, db: Session = Depends(get_db), _: User = Depends(admin_us
 def recalculate(db: Session = Depends(get_db), _: User = Depends(admin_user)):
     pipeline.run(db)
     return {"ok": True}
+
+
+class SourceApproval(BaseModel):
+    approved: bool
+
+
+@router.post("/admin/sources/{key}/approval")
+def set_source_approval(key: str, body: SourceApproval, db: Session = Depends(get_db),
+                        _: User = Depends(admin_user)):
+    """Change publication eligibility after an administrator has reviewed source terms."""
+    source = db.get(Source, key)
+    if source is None:
+        raise HTTPException(404, "Unknown data source")
+    if key == "te_private" and body.approved:
+        raise HTTPException(403, "Trading Economics pasted data is private-use only and cannot be published to visitors.")
+    source.redistribution_allowed = body.approved
+    source.checked_on = utcnow().date()
+    db.commit()
+    pipeline.run(db)
+    return {"key": source.key, "approved": source.redistribution_allowed, "checked_on": source.checked_on}

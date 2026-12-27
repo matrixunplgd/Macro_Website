@@ -7,13 +7,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..catalog import CURRENCIES, INDICATORS, PAIRS, classify, entry_method
+from ..catalog import CURRENCIES, INDICATORS, MACRO_SCORE_INDICATORS, PAIRS, classify, entry_method
 from ..collectors import cftc_cot
 from ..db import get_db
 from ..engine import scanner
 from ..models import (BankUpdate, CurrencyScore, Event, Observation, PairScore, Series, Setup, SetupEvent, Source, User, utcnow)
 from ..security import current_user, optional_user
-from ..services import data, explain
+from ..services import data, explain, pipeline
 
 router = APIRouter(tags=["market"])
 
@@ -96,6 +96,70 @@ def status(db: Session = Depends(get_db)):
             "sources": sources}
 
 
+@router.get("/coverage")
+def coverage(db: Session = Depends(get_db)):
+    """Explain score readiness from approved, point-in-time observations without changing weights."""
+    today = utcnow().date()
+    inputs = pipeline.Inputs(db)
+    scores = pipeline.score_currencies(db, inputs, today)
+
+    def latest(points):
+        eligible = [(day, value) for day, value in points if day <= today]
+        return {"day": eligible[-1][0], "value": eligible[-1][1]} if eligible else None
+
+    currencies = []
+    for currency in CURRENCIES:
+        indicators = []
+        for code in MACRO_SCORE_INDICATORS:
+            label, unit, frequency, _direction = INDICATORS[code]
+            rows = data.observations(db, currency, code, as_of=today)
+            history = [row for row in rows if row.published >= today - timedelta(days=5 * 366)]
+            last = history[-1] if history else None
+            age = (today - last.published).days if last else None
+            minimum = pipeline.scoring.MIN_HISTORY[frequency]
+            stale_after = pipeline.scoring.STALE_AFTER_DAYS[frequency]
+            indicators.append({
+                "code": code, "label": label, "unit": unit, "frequency": frequency,
+                "history_count": len(history), "minimum_history": minimum,
+                "latest_period": last.period if last else None,
+                "latest_published": last.published if last else None,
+                "age_days": age,
+                "fresh": age is not None and age <= stale_after,
+                "eligible": len(history) >= minimum and age is not None and age <= stale_after,
+            })
+
+        score = scores[currency]
+        policy = latest(inputs.policy.get(currency, []))
+        yield_2y = latest(inputs.yields.get(currency, []))
+        expected = latest(inputs.expected.get(currency, []))
+        cot = latest(inputs.cot.get(currency, []))
+        currencies.append({
+            "currency": currency,
+            "score": score["total"],
+            "score_eligible": score["total"] is not None,
+            "score_coverage": score["coverage"],
+            "macro_score": score["macro"],
+            "monetary_score": score["monetary"],
+            "sentiment_score": score["sentiment"],
+            "macro_indicators": indicators,
+            "policy_rate": policy,
+            "yield_2y": yield_2y,
+            "expected_rate": expected,
+            "cot_net": cot,
+        })
+
+    return {
+        "as_of": today,
+        "model_version": pipeline.scoring.MODEL_VERSION,
+        "weights_unchanged": dict(pipeline.scoring.WEIGHTS),
+        "minimum_total_coverage": pipeline.scoring.MIN_COVERAGE,
+        "currencies": currencies,
+        "scoreable_currencies": sum(1 for row in currencies if row["score_eligible"]),
+        "currency_count": len(currencies),
+        "note": "Missing or stale inputs are shown as missing; they are never replaced with neutral values. Macro indicators use their actual publication dates.",
+    }
+
+
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
     now, full = utcnow(), user is not None
@@ -156,11 +220,13 @@ def currencies(db: Session = Depends(get_db), user: User | None = Depends(option
 
 
 @router.get("/indicators")
-def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = Depends(get_db)):
+def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = Depends(get_db),
+                user: User | None = Depends(optional_user)):
     if currency not in CURRENCIES or indicator not in INDICATORS:
         raise HTTPException(404, "Unknown currency or indicator")
     label, unit, frequency, _ = INDICATORS[indicator]
-    rows = data.observations(db, currency, indicator)
+    private_access = user is not None and user.role == "admin"
+    rows = data.observations(db, currency, indicator, include_private=private_access)
     names = source_names(db)
     all_revisions = {}
     for row in rows:
@@ -190,8 +256,10 @@ def indicators(currency: str = "USD", indicator: str = "cpi_yoy", db: Session = 
 
 
 @router.get("/central-banks")
-def central_banks(db: Session = Depends(get_db)):
-    policy, expected = data.series(db, "policy_rate"), data.series(db, "expected_rate")
+def central_banks(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
+    private_access = user is not None and user.role == "admin"
+    policy = data.series(db, "policy_rate", include_private=private_access)
+    expected = data.series(db, "expected_rate", include_private=private_access)
     allowed, names = data.allowed_sources(db), source_names(db)
     out = []
     for currency, info in CURRENCIES.items():

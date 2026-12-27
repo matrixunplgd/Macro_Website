@@ -19,7 +19,7 @@ export default function Indicators() {
   const num = (key: string, label: string) => ({ key, label, render: (r: any) => fmt(r[key], 2) });
 
   return (
-    <Page title="Economic Indicators" subtitle="Reference period and publication date are always shown separately." data={data} error={error}>
+    <Page title="Economic Indicators" subtitle="Reference period and availability date are shown separately; private pasted snapshots use their capture date when the exact release date is unavailable." data={data} error={error}>
       {data && (
         <>
           <div className="filters">
@@ -47,7 +47,7 @@ export default function Indicators() {
           <Card title="Publications and revisions">
             <Table rows={[...data.rows].reverse()} columns={[
               { key: "period", label: "Reference period", render: (r: any) => day(r.period) },
-              { key: "published", label: "Published", render: (r: any) => day(r.published) },
+              { key: "published", label: "Published / captured", render: (r: any) => day(r.published) },
               num("actual", "Actual"), num("previous", "Previous"), num("revised_previous", "Revised previous"),
               num("consensus", "Consensus"), num("surprise", "Surprise"), num("first_release", "First release"),
               { key: "source", label: "Source" },

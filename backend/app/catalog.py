@@ -26,7 +26,23 @@ INDICATORS = {
     "jobs_change": ("Jobs added / payrolls", "thousand", "monthly", 1),
     "gdp_qoq": ("GDP growth (QoQ)", "%", "quarterly", 1),
     "gdp_yoy": ("GDP growth (YoY)", "%", "quarterly", 1),
+    # Display-only context from country tables; these do not enter the macro score.
+    "cpi_mom": ("CPI inflation (MoM)", "%", "monthly", 1),
+    "business_confidence": ("Business confidence", "points", "monthly", 1),
+    "manufacturing_pmi": ("Manufacturing PMI", "points", "monthly", 1),
+    "services_pmi": ("Services PMI", "points", "monthly", 1),
+    "consumer_confidence": ("Consumer confidence", "points", "monthly", 1),
+    "retail_sales_mom": ("Retail sales (MoM)", "%", "monthly", 1),
+    "trade_balance": ("Balance of trade", "EUR million", "monthly", 1),
+    "current_account": ("Current account", "EUR billion", "monthly", 1),
+    "current_account_gdp": ("Current account / GDP", "% of GDP", "annual", 1),
+    "government_debt_gdp": ("Government debt / GDP", "% of GDP", "annual", -1),
+    "government_budget": ("Government budget balance", "% of GDP", "annual", 1),
 }
+
+# Only these four series contribute to the macro score. Additional indicators are
+# displayed as context until a separate calibration is validated.
+MACRO_SCORE_INDICATORS = ("cpi_yoy", "unemployment", "jobs_change", "gdp_yoy")
 
 # key: (name, terms url, redistribution_allowed by default)
 # A source stays hidden until its licence sheet is approved (see cli.py).
@@ -34,12 +50,15 @@ SOURCES = {
     "demo": ("Synthetic demo data (fictional)", "", True),
     "manual": ("Manual import (admin is responsible for rights)", "", False),
     "te_private": ("Trading Economics, pasted by hand (private use only)", "https://tradingeconomics.com/terms.aspx", False),
+    "bis_policy": ("Bank for International Settlements — Central bank policy rates", "https://data.bis.org/help/legal", True),
     "cftc": ("CFTC Commitments of Traders", "https://www.cftc.gov/WebPolicy/index.htm", True),
     "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html", True),
     "boc": ("Bank of Canada Valet", "https://www.bankofcanada.ca/terms/", False),
     "ustreasury": ("US Department of the Treasury", "https://home.treasury.gov/", False),
     "bls": ("US Bureau of Labor Statistics", "https://www.bls.gov/developers/termsOfService.htm", False),
     "mof_japan": ("Ministry of Finance Japan", "https://www.mof.go.jp/english/", False),
+    "eurostat": ("Eurostat statistical database (snapshot only; not point-in-time)", "https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-introduction", False),
+    "polymarket": ("Polymarket public prediction-market API (market-implied crowd odds)", "https://docs.polymarket.com/market-data/overview", False),
 }
 
 # How a figure reached the site. "Automatic" means fetched by a connector, not audited.

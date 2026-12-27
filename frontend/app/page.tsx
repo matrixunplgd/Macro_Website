@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, day, pairName, stamp, useApi } from "@/lib/api";
+import { api, day, stamp, useApi } from "@/lib/api";
 import { useAuth } from "@/components/shell";
 import { Badge, Card, Ccy, Page, PairLink, Ring, SignInPrompt, Table } from "@/components/ui";
 
@@ -76,15 +76,6 @@ export default function Dashboard() {
                   { key: "day", label: "Date", render: (r: any) => day(r.day) },
                   { key: "currency", label: "Ccy" },
                   { key: "to", label: "Rate", render: (r: any) => `${r.from.toFixed(2)}% → ${r.to.toFixed(2)}%` },
-                ]} />
-              </Card>
-            )}
-            {!data.limited && show("yields") && (
-              <Card title="Large yield moves (1 week)">
-                <Table rows={data.yield_moves} empty="No move of 10 bp or more." columns={[
-                  { key: "currency", label: "Ccy" },
-                  { key: "tenor", label: "Tenor" },
-                  { key: "change_bp", label: "Change", render: (r: any) => `${r.change_bp > 0 ? "+" : ""}${r.change_bp} bp` },
                 ]} />
               </Card>
             )}

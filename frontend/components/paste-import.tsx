@@ -25,7 +25,7 @@ export default function PasteImport() {
       setResult(r);
       if (save) {
         await api("/admin/recalculate", "POST");
-        setMessage(`${r.saved} indicators saved.${r.approved ? "" : " They stay hidden until the 'te_private' source is approved."}`);
+        setMessage(`${r.saved} indicators saved.${r.approved ? "" : " They remain admin-only and are excluded from public scoring because this paste is licensed for private use."}`);
       }
     } catch (e) {
       setResult(null);

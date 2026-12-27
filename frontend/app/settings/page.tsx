@@ -11,6 +11,7 @@ const TABLES = ["observations", "series", "events", "bank_updates"];
 function Settings() {
   const { data, error, reload } = useApi("/me/settings");
   const { user } = useAuth();
+  const { data: sourceStatus, reload: reloadSources } = useApi("/status");
   const [prefs, setPrefs] = useState<any>(null);
   const [message, setMessage] = useState("");
   const [command, setCommand] = useState("");
@@ -87,6 +88,27 @@ function Settings() {
               <button onClick={() => confirm("Delete your account and all your data?") && api("/me/account", "DELETE").then(() => location.assign("/"))}>Delete my account</button>
             </Card>
             {user?.role === "admin" && <PasteImport />}
+            {user?.role === "admin" && sourceStatus && (
+              <Card title="Source permissions">
+                <p className="muted">Review each provider's terms before making its data public and eligible for scoring. Private Trading Economics paste data is permanently restricted to admin-only use.</p>
+                {(sourceStatus.sources || []).map((source: any) => (
+                  <div key={source.key} className="source-permission">
+                    <div><strong>{source.name}</strong><p className="muted">{source.key} · {source.approved ? "Approved for display and scoring" : "Hidden from visitors and scoring"}</p>
+                      {source.terms_url && <a href={source.terms_url} target="_blank" rel="noreferrer">Review provider terms ↗</a>}
+                    </div>
+                    {source.key === "te_private" ? <span className="muted">Private use only</span> : (
+                      <button type="button" className={source.approved ? "secondary" : ""} onClick={() => {
+                        const next = !source.approved;
+                        if (!confirm(next ? "Have you reviewed the provider terms and confirmed public redistribution is permitted?" : "Hide this source from visitors and scoring?")) return;
+                        api(`/admin/sources/${source.key}/approval`, "POST", { approved: next })
+                          .then(() => { reloadSources(); setMessage(next ? "Source approved." : "Source hidden."); })
+                          .catch((e) => setMessage(e.message));
+                      }}>{source.approved ? "Revoke approval" : "Approve source"}</button>
+                    )}
+                  </div>
+                ))}
+              </Card>
+            )}
             {user?.role === "admin" && (
               <Card title="Administration: CSV import">
                 <form onSubmit={upload}>
