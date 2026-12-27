@@ -56,8 +56,8 @@ Partir d'une **base vide**, sans la démo (`docker compose down -v` efface tout)
 | Donnée | Connecteur automatique | Sinon |
 | --- | --- | --- |
 | Taux de change (28 paires) | BCE | |
-| Rendements CAD / USD / JPY | Banque du Canada / Trésor US / MOF Japon | EUR, GBP, CHF, AUD, NZD : CSV |
-| CPI, chômage, emplois US | BLS | GDP et 7 autres pays : CSV |
+| Taux directeur CAD + rendements CAD / USD / JPY | Banque du Canada / Trésor US / MOF Japon | Autres banques : CSV / saisie vérifiée |
+| CPI, chômage, emplois US | BLS : parseur seulement, collecte désactivée tant que les dates de publication exactes ne sont pas jointes | GDP et 7 autres pays : CSV vérifié |
 | Banques centrales, calendrier, actions, VIX, or, positionnement | aucun | CSV |
 
 Une devise n'obtient un score que si au moins 70 % des entrées nécessaires existent
@@ -84,7 +84,7 @@ cd frontend && npm run build
 - Les connecteurs sont testés sur des exemples, **pas contre les sites réels**. Vérifier avec `collect`.
 - Pondérations et seuils (`backend/app/engine/`) sont des hypothèses, à valider.
 - Jours fériés non pris en compte dans les sessions et les échéances.
-- BLS ne donne pas la date de publication : elle est estimée pour l'historique.
+- BLS ne fournit pas la date de publication par observation dans la réponse utilisée : sa collecte est désactivée pour éviter tout biais d'anticipation.
 - Cibles d'inflation (`backend/app/catalog.py`) à vérifier auprès de chaque banque centrale.
 - Pas de saisie manuelle de consensus sur une observation déjà importée.
 - L'explication par IA est facultative (`LLM_BASE_URL`, `LLM_MODEL`, serveur compatible OpenAI).
@@ -107,7 +107,7 @@ Le service `worker` démarre désormais avec `docker compose up -d --build` et l
 - Une collecte réussie ne signifie pas qu'une source est autorisée à alimenter les scores : les sources non approuvées restent masquées jusqu'à la vérification de leurs conditions et droits de redistribution.
 - Consulter `/data-health` pour vérifier la date des dernières collectes, les échecs, les sources approuvées et le nombre de devises disposant d'un score exploitable.
 - Le statut « sain » exige désormais des collectes approuvées récentes et un score valide pour les huit devises. Une couverture partielle est signalée comme nécessitant une attention, pas comme une mise à jour complète.
-- **Limite de couverture à connaître :** les connecteurs présents couvrent actuellement les indicateurs BLS américains, les taux FX de référence BCE, les rendements BoC/Trésor US/Ministère des Finances japonais et le COT CFTC. Le projet ne possède pas encore de collecteurs macro officiels complets pour EUR, GBP, CHF, CAD, AUD et NZD, ni une collecte homogène des taux directeurs et anticipations pour les huit banques centrales. Le tableau ne doit donc pas être présenté comme un classement macro complet tant que ces connecteurs n'ont pas été ajoutés et validés.
+- **Limite de couverture à connaître :** les connecteurs actifs couvrent actuellement les taux FX de référence BCE, les rendements BoC/Trésor US/Ministère des Finances japonais, le taux cible overnight officiel de la BoC et le COT CFTC. Le parseur BLS existe mais sa collecte est désactivée faute de dates de publication exactes. Le projet ne possède pas encore de collecteurs macro officiels complets pour EUR, GBP, CHF, CAD, AUD et NZD, ni une collecte homogène des taux directeurs et anticipations pour les huit banques centrales. Le tableau ne doit donc pas être présenté comme un classement macro complet tant que ces connecteurs n'ont pas été ajoutés et validés.
 
 ## Coller des indicateurs (usage privé)
 
