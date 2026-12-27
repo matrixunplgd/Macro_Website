@@ -20,9 +20,17 @@ NUM = r"(-?[\d,]+(?:\.\d+)?)"
 # name, last, previous, highest, lowest, unit (may be empty), Mon/YY
 ROW = re.compile(rf"^\s*(.+?)\s+{NUM}\s+{NUM}\s+{NUM}\s+{NUM}\s*(.*?)\s*([A-Z][a-z]{{2}})/(\d\d)\s*$")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-OBSERVATIONS = {"Inflation Rate": "cpi_yoy", "Unemployment Rate": "unemployment",
-                "Non Farm Payrolls": "jobs_change", "Employment Change": "jobs_change",
-                "GDP Growth Rate": "gdp_qoq", "GDP Annual Growth Rate": "gdp_yoy"}
+OBSERVATIONS = {
+    "Inflation Rate": "cpi_yoy", "Inflation Rate MoM": "cpi_mom",
+    "Unemployment Rate": "unemployment", "Non Farm Payrolls": "jobs_change",
+    "Employment Change": "jobs_change", "GDP Growth Rate": "gdp_qoq",
+    "GDP Annual Growth Rate": "gdp_yoy", "Business Confidence": "business_confidence",
+    "Manufacturing PMI": "manufacturing_pmi", "Services PMI": "services_pmi",
+    "Consumer Confidence": "consumer_confidence", "Retail Sales MoM": "retail_sales_mom",
+    "Balance of Trade": "trade_balance", "Current Account": "current_account",
+    "Current Account to GDP": "current_account_gdp",
+    "Government Debt to GDP": "government_debt_gdp", "Government Budget": "government_budget",
+}
 THOUSANDS = {"thousand": 1.0, "person": 0.001, "persons": 0.001, "jobs": 0.001}
 
 
@@ -56,7 +64,7 @@ def parse(currency: str, text: str) -> list[dict]:
                     continue  # a percentage change is not a number of jobs
                 value, previous = value * THOUSANDS[unit], previous * THOUSANDS[unit]
             # New Zealand publishes prices and labour data by quarter, not by month.
-            step = 3 if currency == "NZD" or INDICATORS[code][2] == "quarterly" else 1
+            frequency = INDICATORS[code][2]\n            step = 12 if frequency == "annual" else 3 if currency == "NZD" or frequency == "quarterly" else 1
             rows.append({"label": name, "code": code, "value": value, "previous": previous,
                          "period": period, "previous_period": months_before(period, step)})
         elif name == "Interest Rate":
