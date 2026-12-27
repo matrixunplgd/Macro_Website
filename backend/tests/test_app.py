@@ -272,6 +272,29 @@ def test_paste_import_euro_area():
     assert rows == {"gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6, "cpi_yoy": 3.7, "policy_rate": 2.9}
 
 
+
+def test_paste_import_markdown_table_and_snapshot_availability():
+    from app.collectors.paste_import import parse, save
+    from app.models import Observation, Series
+    text = """| **Currency** | 1.07 | 1.07 | 1.87 | 0.64 | | Dec/26 |
+| **GDP Growth Rate** | 0.4 | 0.7 | 11.5 | -11.2 | percent | Sep/26 |
+| **GDP Annual Growth Rate** | 1.3 | 1.2 | 15.2 | -13.8 | percent | Sep/26 |
+| **Unemployment Rate** | 6.6 | 6.5 | 12.3 | 6.2 | percent | Oct/26 |
+| **Inflation Rate** | 3.7 | 4 | 10.6 | -0.6 | percent | Nov/26 |
+| **Interest Rate** | 2.9 | 2.65 | 4.75 | 0 | percent | Dec/26 |"""
+    rows = parse("EUR", text)
+    mapped = {r["code"]: r["value"] for r in rows}
+    assert mapped == {"gdp_qoq": 0.4, "gdp_yoy": 1.3, "unemployment": 6.6,
+                      "cpi_yoy": 3.7, "policy_rate": 2.9}
+    captured = date(2026, 12, 27)
+    with SessionLocal() as db:
+        save(db, "EUR", rows, captured)
+        observations = list(db.scalars(select(Observation).where(Observation.source == "te_private")))
+        assert len(observations) == 8  # four indicators x current and previous reference periods
+        assert all(o.published == captured for o in observations)
+        policy = db.scalar(select(Series).where(Series.source == "te_private", Series.kind == "policy_rate"))
+        assert policy.day == captured and policy.value == 2.9
+
 def test_csv_refused_on_demo_database():
     header = "kind,key,day,value\n"
     with SessionLocal() as db:
