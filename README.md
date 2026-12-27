@@ -115,7 +115,7 @@ Settings > « Paste indicators » (compte admin) : copier le tableau d'une page 
 
 - Base **sans démo** uniquement.
 - Approuver une fois la source : `docker compose exec api python -m app.cli approve-source te_private`.
-- La licence de Trading Economics est personnelle : ne pas publier ces données sans accord écrit.
+- La licence de Trading Economics est personnelle : les lignes `te_private` restent visibles uniquement pour un compte administrateur connecté ; elles ne sont jamais exposées aux visiteurs. Ne pas publier ni redistribuer ces données sans accord écrit.
 - La note macro d'une devise exige 12 valeurs mensuelles (8 trimestrielles) ; un collage n'en apporte que 2. Le collage EUR reconnaît aussi CPI MoM, PMI, confiance, ventes au détail, balance commerciale, compte courant et indicateurs budgétaires ; ces champs restent contextuels et n'entrent pas dans le score. Les quatre entrées macro calibrées et les pondérations restent inchangées.
 
 ## COT (CFTC) et horizon
