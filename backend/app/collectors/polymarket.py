@@ -119,24 +119,10 @@ def parse_events(events: list[dict], today: date | None = None) -> dict[str, dic
 
 
 def fetch(db: Session) -> int:
-    response = httpx.get(URL, params={"active": "true", "closed": "false", "limit": 500, "offset": 0},
-                         timeout=30, follow_redirects=True,
-                         headers={"User-Agent": "FXMacroIntelligence/1.0"})
-    response.raise_for_status()
-    parsed = parse_events(response.json())
-    today = utcnow().date()
-    added = 0
-    kinds = ("hike_prob", "cut_prob", "hold_prob", "liquidity")
-    for currency, values in parsed.items():
-        for kind in kinds:
-            value = values["liquidity"] if kind == "liquidity" else values[f"{kind.removesuffix('_prob')}_prob"]
-            if value is None:
-                continue
-            row = db.scalar(select(Series).where(Series.kind == f"pm_{kind}", Series.key == currency,
-                                                Series.day == today, Series.source == "polymarket"))
-            if row is None:
-                db.add(Series(kind=f"pm_{kind}", key=currency, day=today, value=float(value), source="polymarket"))
-                added += 1
-            else:
-                row.value = float(value)
-    return added
+    """Fail closed: do not automate data access without written permission.
+
+    Polymarket terms restrict automated extraction and use/distribution by
+    capital-markets clients or data distributors absent an agreement. Keep the
+    pure parser for fixtures/research; this function is intentionally disabled.
+    """
+    raise RuntimeError("Polymarket ingestion disabled pending written data-use permission")
