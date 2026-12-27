@@ -57,8 +57,9 @@ def save_observation(db: Session, currency: str, indicator: str, period: date, p
 
 
 def get(url: str, **kwargs) -> httpx.Response:
-    response = httpx.get(url, timeout=30, follow_redirects=True,
-                         headers={"User-Agent": "FXMacroIntelligence/1.0"}, **kwargs)
+    headers = {"User-Agent": "FXMacroIntelligence/1.0"}
+    headers.update(kwargs.pop("headers", {}))
+    response = httpx.get(url, timeout=30, follow_redirects=True, headers=headers, **kwargs)
     response.raise_for_status()
     return response
 
