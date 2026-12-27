@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from .api import auth, market, brief_api, me, rotation_api, rates
+from .api import market, brief_api, me, rotation_api, rates
 from .config import get_settings
 
 app = FastAPI(title="FX Macro Intelligence API", version="1.0.0",
@@ -20,7 +20,7 @@ async def guard(request: Request, call_next):
     return response
 
 
-for router in (auth.router, market.router, me.router, rotation_api.router, brief_api.router, rates.router):
+for router in (market.router, me.router, rotation_api.router, brief_api.router, rates.router):
     app.include_router(router, prefix="/api/v1")
 
 
